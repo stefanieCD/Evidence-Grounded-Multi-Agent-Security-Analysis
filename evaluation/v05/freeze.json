@@ -1,0 +1,6 @@
+{
+  "source_manifest_sha256": "af42247f64701c64b132fa2322941ceb6e7a68b7673b2d21f775d876f33cdf43",
+  "expectations_sha256": "33aa9f4d0fbb0e02a9f3bfe02d4e6c4f2d38f118d5b68ec2e44fd54534a6aa80",
+  "frozen_at": "2026-10-21T12:13:19.390575+00:00",
+  "policy": "Do not rewrite source bytes or expectations to fit pipeline output; record corrections in a new version."
+}

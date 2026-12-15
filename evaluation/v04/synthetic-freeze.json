@@ -1,0 +1,8 @@
+{
+  "dataset": "synthetic-boundaries.json",
+  "sha256": "a3668826261d0464b2bf58f36a84f19a23524a70ead59a58f294da46b2d960a6",
+  "case_count": 19,
+  "frozen_at": "2026-10-21T11:48:01.515034+00:00",
+  "expected_values_origin": "Explicitly authored from the agreed rule specification before running AnalysisRunner; no runtime rule functions or output used.",
+  "amendment_policy": "Do not change this data to fit runtime output. Document semantic/data corrections in a new version and preserve old bytes/results."
+}

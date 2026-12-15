@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-21T11:58:54.544900+00:00",
+  "scope": "Public-data parsing-scale validation and independently authored synthetic boundary tests; not human-labeled accuracy or third-party certification.",
+  "synthetic_dataset_sha256": "a3668826261d0464b2bf58f36a84f19a23524a70ead59a58f294da46b2d960a6",
+  "synthetic": {
+    "case_count": 19,
+    "passed_count": 19,
+    "failed_count": 0,
+    "cases": [
+      {
+        "case_id": "B01",
+        "title": "闭区间恰好300秒",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B02",
+        "title": "超过边界1秒",
+        "expected_rule_ids": [],
+        "actual_rule_ids": [],
+        "expected_correlation_count": 0,
+        "actual_correlation_count": 0,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B03",
+        "title": "跨主机失败不得累加",
+        "expected_rule_ids": [],
+        "actual_rule_ids": [],
+        "expected_correlation_count": 0,
+        "actual_correlation_count": 0,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B04",
+        "title": "同IP五个不同账号喷洒",
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_password_spray"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst",
+          "ag_password_spray"
+        ],
+        "expected_correlation_count": 2,
+        "actual_correlation_count": 2,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B05",
+        "title": "失败后成功且首失败在边界",
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "expected_correlation_count": 2,
+        "actual_correlation_count": 2,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B06",
+        "title": "成功先于所有失败",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B07",
+        "title": "成功窗口首条失效",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B08",
+        "title": "classic syslog缺年份不能计算窗口",
+        "expected_rule_ids": [],
+        "actual_rule_ids": [],
+        "expected_correlation_count": 0,
+        "actual_correlation_count": 0,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B09",
+        "title": "同timestamp原行失败在成功之前",
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "expected_correlation_count": 2,
+        "actual_correlation_count": 2,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B10",
+        "title": "同timestamp原行成功在失败之前",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B11",
+        "title": "IPv6等价表示共用同一分组",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B12",
+        "title": "输入乱序按时间关联",
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "expected_correlation_count": 2,
+        "actual_correlation_count": 2,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B13",
+        "title": "跨源IP失败不得累加",
+        "expected_rule_ids": [],
+        "actual_rule_ids": [],
+        "expected_correlation_count": 0,
+        "actual_correlation_count": 0,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B14",
+        "title": "重复账号不补足喷洒阈值",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B15",
+        "title": "不同账号成功不能接前账号失败",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 6,
+        "actual_record_count": 6,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B16",
+        "title": "时区表示等价",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B17",
+        "title": "成功记录不能补足失败数",
+        "expected_rule_ids": [],
+        "actual_rule_ids": [],
+        "expected_correlation_count": 0,
+        "actual_correlation_count": 0,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B18",
+        "title": "ISO syslog带时区的边界",
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "actual_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "actual_correlation_count": 1,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      },
+      {
+        "case_id": "B19",
+        "title": "ISO缺时区不能当作绝对时间",
+        "expected_rule_ids": [],
+        "actual_rule_ids": [],
+        "expected_correlation_count": 0,
+        "actual_correlation_count": 0,
+        "expected_record_count": 5,
+        "actual_record_count": 5,
+        "status": "completed",
+        "audit_valid": true,
+        "passed": true,
+        "errors": []
+      }
+    ]
+  },
+  "public_parse_scale": {
+    "source": "Loghub OpenSSH 2k at fixed upstream commit",
+    "source_sha256": "1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f",
+    "source_bytes": 225216,
+    "source_lines": 2000,
+    "actual_record_count": 2000,
+    "template_count": 23,
+    "template_member_count": 2000,
+    "time_window_correlation_count": 0,
+    "status": "completed",
+    "audit_valid": true,
+    "passed": true,
+    "errors": [],
+    "interpretation": "Parsing-scale and traceability check; no official security labels used. Zero time-window correlations reflects unavailable absolute time, not absence of risk."
+  },
+  "all_passed": true
+}

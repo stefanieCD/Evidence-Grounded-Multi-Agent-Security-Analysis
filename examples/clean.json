@@ -1,0 +1,28 @@
+{
+  "name": "正常业务 · 良性对照",
+  "auth_logs": [
+    {
+      "timestamp": "2026-10-21T09:10:00+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:10:01+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:11:01+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "success"
+    }
+  ],
+  "config": {
+    "permit_root_login": false,
+    "password_auth": false,
+    "admin_bind": "127.0.0.1"
+  }
+}

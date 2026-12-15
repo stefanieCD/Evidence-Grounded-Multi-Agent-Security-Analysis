@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "created_before_pipeline_validation": true,
+  "authorship": "AI-assisted independent extraction of source event facts; no human-label or third-party-validation claim.",
+  "label_method": "Counts and field probes are read from original XML with the standard library; named Windows rules are the preexisting fixed EventID predicates, not runtime-inferred labels. Sysmon records have no blanket malicious label.",
+  "cases": [
+    {
+      "id": "W01",
+      "file": "raw/security-account-manipulation.xml",
+      "sha256": "d989f2eea18d026813b3123a57cd625d3066fdd5b9f2ed0c93dfc596dc4f1fa1",
+      "request_format": "windows_xml",
+      "expected_event_count": 430,
+      "expected_event_id_counts": {
+        "4728": 4,
+        "4722": 21,
+        "4738": 43,
+        "4724": 21,
+        "4720": 21,
+        "4727": 220,
+        "4670": 100
+      },
+      "expected_provider_counts": {
+        "Microsoft-Windows-Security-Auditing": 430
+      },
+      "expected_named_rule_counts": {
+        "66b6be3d-55d0-4f47-9855-d69df21740ea": 21,
+        "c43c26be-2e87-46c7-8661-284588c5a53e": 4,
+        "d99b79d2-0a6f-4f46-ad8b-260b6e17f982": 0
+      },
+      "field_probes": [
+        {
+          "input_event_index_1based": 1,
+          "original_event_index_1based": 1,
+          "EventID": "4728",
+          "EventRecordID": "669820",
+          "Provider_Name": "Microsoft-Windows-Security-Auditing",
+          "Computer": "ar-win-dc.attackrange.local",
+          "SystemTime": "2023-09-27T07:01:48.383423000Z",
+          "fields": {
+            "TargetUserName": "Domain Admins",
+            "TargetDomainName": "ATTACKRANGE",
+            "MemberName": "CN=JOHN_HESS,OU=Tier 2,DC=attackrange,DC=local",
+            "MemberSid": "ATTACKRANGE\\JOHN_HESS",
+            "SubjectUserName": "Administrator",
+            "SubjectDomainName": "ATTACKRANGE"
+          }
+        },
+        {
+          "input_event_index_1based": 2,
+          "original_event_index_1based": 2,
+          "EventID": "4728",
+          "EventRecordID": "399315",
+          "Provider_Name": "Microsoft-Windows-Security-Auditing",
+          "Computer": "ar-win-2.attackrange.local",
+          "SystemTime": "2023-09-27T05:31:52.541188800Z",
+          "fields": {
+            "TargetUserName": "None",
+            "TargetDomainName": "AR-WIN-2",
+            "MemberName": "-",
+            "MemberSid": "AR-WIN-2\\new_user_test",
+            "SubjectUserName": "Administrator",
+            "SubjectDomainName": "ATTACKRANGE"
+          }
+        },
+        {
+          "input_event_index_1based": 7,
+          "original_event_index_1based": 7,
+          "EventID": "4720",
+          "EventRecordID": "1273068",
+          "Provider_Name": "Microsoft-Windows-Security-Auditing",
+          "Computer": "ar-win-dc.attackrange.local",
+          "SystemTime": "2023-10-13T05:30:40.067296900Z",
+          "fields": {
+            "TargetUserName": "RandomUser_c2sg3",
+            "TargetDomainName": "ATTACKRANGE",
+            "SubjectUserName": "unpriv",
+            "SubjectDomainName": "ATTACKRANGE"
+          }
+        },
+        {
+          "input_event_index_1based": 12,
+          "original_event_index_1based": 12,
+          "EventID": "4720",
+          "EventRecordID": "1272995",
+          "Provider_Name": "Microsoft-Windows-Security-Auditing",
+          "Computer": "ar-win-dc.attackrange.local",
+          "SystemTime": "2023-10-13T05:30:39.959079400Z",
+          "fields": {
+            "TargetUserName": "RandomUser_m69tv",
+            "TargetDomainName": "ATTACKRANGE",
+            "SubjectUserName": "unpriv",
+            "SubjectDomainName": "ATTACKRANGE"
+          }
+        }
+      ],
+      "entity_probe": null,
+      "claim_scope": "Controlled capture parsing and selected rule predicate conformance; no global malicious/benign accuracy label."
+    },
+    {
+      "id": "W02",
+      "file": "raw/security-log-cleared.xml",
+      "sha256": "fd483a9c03b1cf5b10b4cc8b1500abd782da334647e93db61edee7f7040dce87",
+      "request_format": "windows_xml",
+      "expected_event_count": 1,
+      "expected_event_id_counts": {
+        "1102": 1
+      },
+      "expected_provider_counts": {
+        "Microsoft-Windows-Eventlog": 1
+      },
+      "expected_named_rule_counts": {
+        "66b6be3d-55d0-4f47-9855-d69df21740ea": 0,
+        "c43c26be-2e87-46c7-8661-284588c5a53e": 0,
+        "d99b79d2-0a6f-4f46-ad8b-260b6e17f982": 1
+      },
+      "field_probes": [
+        {
+          "input_event_index_1based": 1,
+          "original_event_index_1based": 1,
+          "EventID": "1102",
+          "EventRecordID": "1430687",
+          "Provider_Name": "Microsoft-Windows-Eventlog",
+          "Computer": "ar-win-dc.attackrange.local",
+          "SystemTime": "2024-07-22T16:25:54.942380300Z",
+          "fields": {
+            "SubjectUserName": "Administrator",
+            "SubjectDomainName": "ATTACKRANGE"
+          }
+        }
+      ],
+      "entity_probe": null,
+      "claim_scope": "Controlled capture parsing and selected rule predicate conformance; no global malicious/benign accuracy label."
+    },
+    {
+      "id": "W03",
+      "file": "raw/sysmon-account-create-4201-4700.xml",
+      "sha256": "cf051c593a7a396ab8ec4d68f2225ef44890a09c2bc87a35b5387de6d5fb9e59",
+      "request_format": "windows_xml",
+      "expected_event_count": 500,
+      "expected_event_id_counts": {
+        "10": 452,
+        "1": 34,
+        "11": 13,
+        "22": 1
+      },
+      "expected_provider_counts": {
+        "Microsoft-Windows-Sysmon": 500
+      },
+      "expected_named_rule_counts": null,
+      "field_probes": [
+        {
+          "input_event_index_1based": 6,
+          "original_event_index_1based": 4206,
+          "EventID": "1",
+          "EventRecordID": "4259",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Computer": "win-dc-7216619.attackrange.local",
+          "SystemTime": "2020-10-09T10:41:25.793286100Z",
+          "fields": {
+            "ProcessGuid": "{733EE690-3E55-5F80-DD00-000000007F01}",
+            "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "CommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" & {New-LocalUser -Name \\\"\"T1136.001_PowerShell\\\"\" -NoPassword} ",
+            "ParentProcessGuid": "{733EE690-3E54-5F80-D400-000000007F01}",
+            "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "User": "ATTACKRANGE\\Administrator"
+          }
+        },
+        {
+          "input_event_index_1based": 47,
+          "original_event_index_1based": 4247,
+          "EventID": "1",
+          "EventRecordID": "4218",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Computer": "win-dc-7216619.attackrange.local",
+          "SystemTime": "2020-10-09T10:41:25.707607800Z",
+          "fields": {
+            "ProcessGuid": "{733EE690-3E55-5F80-DA00-000000007F01}",
+            "Image": "C:\\Windows\\System32\\cmd.exe",
+            "CommandLine": "\"C:\\Windows\\system32\\cmd.exe\" /c \"net user /add \"T1136.001_CMD\" \"T1136.001_CMD!\"\" ",
+            "ParentProcessGuid": "{733EE690-3E54-5F80-D400-000000007F01}",
+            "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "User": "ATTACKRANGE\\Administrator"
+          }
+        },
+        {
+          "input_event_index_1based": 236,
+          "original_event_index_1based": 4436,
+          "EventID": "1",
+          "EventRecordID": "4277",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Computer": "win-dc-7216619.attackrange.local",
+          "SystemTime": "2020-10-09T10:41:26.062239400Z",
+          "fields": {
+            "ProcessGuid": "{733EE690-3E56-5F80-DE00-000000007F01}",
+            "Image": "C:\\Windows\\System32\\cmd.exe",
+            "CommandLine": "\"C:\\Windows\\system32\\cmd.exe\" /c \"net user /add \"T1136.001_Admin\" \"T1136_pass\" & net localgroup administrators \"T1136.001_Admin\" /add\" ",
+            "ParentProcessGuid": "{733EE690-3E54-5F80-D400-000000007F01}",
+            "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "User": "ATTACKRANGE\\Administrator"
+          }
+        },
+        {
+          "input_event_index_1based": 370,
+          "original_event_index_1based": 4570,
+          "EventID": "1",
+          "EventRecordID": "4542",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Computer": "win-dc-7216619.attackrange.local",
+          "SystemTime": "2020-10-09T10:41:28.716975300Z",
+          "fields": {
+            "ProcessGuid": "{733EE690-3E58-5F80-F000-000000007F01}",
+            "Image": "C:\\Windows\\System32\\cmd.exe",
+            "CommandLine": "\"C:\\Windows\\system32\\cmd.exe\" /c \"net user /del \"T1136.001_CMD\" >nul 2>&1\" ",
+            "ParentProcessGuid": "{733EE690-3E57-5F80-EB00-000000007F01}",
+            "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "User": "ATTACKRANGE\\Administrator"
+          }
+        },
+        {
+          "input_event_index_1based": 445,
+          "original_event_index_1based": 4645,
+          "EventID": "1",
+          "EventRecordID": "4600",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "Computer": "win-dc-7216619.attackrange.local",
+          "SystemTime": "2020-10-09T10:41:29.005041000Z",
+          "fields": {
+            "ProcessGuid": "{733EE690-3E59-5F80-F400-000000007F01}",
+            "Image": "C:\\Windows\\System32\\cmd.exe",
+            "CommandLine": "\"C:\\Windows\\system32\\cmd.exe\" /c \"net user /del \"T1136.001_Admin\" >nul 2>&1\" ",
+            "ParentProcessGuid": "{733EE690-3E57-5F80-EB00-000000007F01}",
+            "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "User": "ATTACKRANGE\\Administrator"
+          }
+        }
+      ],
+      "entity_probe": {
+        "process_guid": "{733EE690-3E55-5F80-DA00-000000007F01}",
+        "matching_raw_fields": [
+          {
+            "input_event_index_1based": 32,
+            "EventID": "10",
+            "field": "SourceProcessGUID"
+          },
+          {
+            "input_event_index_1based": 33,
+            "EventID": "1",
+            "field": "ParentProcessGuid"
+          },
+          {
+            "input_event_index_1based": 34,
+            "EventID": "10",
+            "field": "TargetProcessGUID"
+          },
+          {
+            "input_event_index_1based": 35,
+            "EventID": "10",
+            "field": "TargetProcessGUID"
+          },
+          {
+            "input_event_index_1based": 45,
+            "EventID": "10",
+            "field": "TargetProcessGUID"
+          },
+          {
+            "input_event_index_1based": 46,
+            "EventID": "10",
+            "field": "TargetProcessGUID"
+          },
+          {
+            "input_event_index_1based": 47,
+            "EventID": "1",
+            "field": "ProcessGuid"
+          }
+        ],
+        "interpretation": "Shared process identifier links captured records; this is not an assertion that every linked record is malicious."
+      },
+      "claim_scope": "Controlled capture parsing and selected rule predicate conformance; no global malicious/benign accuracy label."
+    }
+  ]
+}

@@ -1,0 +1,412 @@
+{
+  "schema": "agentguard.soc_evaluation.v1",
+  "data": "synthetic ICS SOC days from agentguard/soc_dataset.py (RFC 5737 addresses); not production telemetry",
+  "ranking": [
+    {
+      "scenario": "standard",
+      "noise_scale": 1.0,
+      "test_days": 15,
+      "train_days": 15,
+      "alerts_per_day_mean": 181,
+      "compression_ratio_mean": 2.858,
+      "full_chain_recovered_days": 15,
+      "chains_reported": 30,
+      "chains_all_benign": 0,
+      "rankers": {
+        "severity_baseline": {
+          "average_precision": 0.2968,
+          "precision_at_3": 0.3333,
+          "recall_at_5": 0.25,
+          "first_true_rank": 1,
+          "last_true_rank": 60.5333,
+          "incidents": 63.6,
+          "positives": 4
+        },
+        "rule_score": {
+          "average_precision": 0.8167,
+          "precision_at_3": 0.6667,
+          "recall_at_5": 0.75,
+          "first_true_rank": 1,
+          "last_true_rank": 6,
+          "incidents": 63.6,
+          "positives": 4
+        },
+        "learned_score": {
+          "average_precision": 1.0,
+          "precision_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "first_true_rank": 1,
+          "last_true_rank": 4,
+          "incidents": 63.6,
+          "positives": 4
+        }
+      },
+      "learned_weights": {
+        "severity": -0.41,
+        "target_criticality": -0.809,
+        "relation": 0.521,
+        "write_operation": 0.194,
+        "rarity": 0.46,
+        "intel_hit": 0.186,
+        "cross_zone": -0.942,
+        "burst": -0.307,
+        "chain": 0.854
+      }
+    },
+    {
+      "scenario": "standard",
+      "noise_scale": 2.0,
+      "test_days": 15,
+      "train_days": 15,
+      "alerts_per_day_mean": 381,
+      "compression_ratio_mean": 9.51,
+      "full_chain_recovered_days": 15,
+      "chains_reported": 30,
+      "chains_all_benign": 0,
+      "rankers": {
+        "severity_baseline": {
+          "average_precision": 0.3115,
+          "precision_at_3": 0.3333,
+          "recall_at_5": 0.25,
+          "first_true_rank": 1,
+          "last_true_rank": 39.8667,
+          "incidents": 40.2667,
+          "positives": 4
+        },
+        "rule_score": {
+          "average_precision": 0.8167,
+          "precision_at_3": 0.6667,
+          "recall_at_5": 0.75,
+          "first_true_rank": 1,
+          "last_true_rank": 6,
+          "incidents": 40.2667,
+          "positives": 4
+        },
+        "learned_score": {
+          "average_precision": 1.0,
+          "precision_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "first_true_rank": 1,
+          "last_true_rank": 4,
+          "incidents": 40.2667,
+          "positives": 4
+        }
+      },
+      "learned_weights": {
+        "severity": -0.435,
+        "target_criticality": -0.611,
+        "relation": 0.68,
+        "write_operation": 0.247,
+        "rarity": 0.465,
+        "intel_hit": 0.274,
+        "cross_zone": -0.832,
+        "burst": -0.765,
+        "chain": 1.19
+      }
+    },
+    {
+      "scenario": "standard",
+      "noise_scale": 3.0,
+      "test_days": 15,
+      "train_days": 15,
+      "alerts_per_day_mean": 501,
+      "compression_ratio_mean": 17.931,
+      "full_chain_recovered_days": 15,
+      "chains_reported": 30,
+      "chains_all_benign": 0,
+      "rankers": {
+        "severity_baseline": {
+          "average_precision": 0.3352,
+          "precision_at_3": 0.3333,
+          "recall_at_5": 0.25,
+          "first_true_rank": 1,
+          "last_true_rank": 28.3333,
+          "incidents": 28.3333,
+          "positives": 4
+        },
+        "rule_score": {
+          "average_precision": 0.8167,
+          "precision_at_3": 0.6667,
+          "recall_at_5": 0.75,
+          "first_true_rank": 1,
+          "last_true_rank": 6,
+          "incidents": 28.3333,
+          "positives": 4
+        },
+        "learned_score": {
+          "average_precision": 1.0,
+          "precision_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "first_true_rank": 1,
+          "last_true_rank": 4,
+          "incidents": 28.3333,
+          "positives": 4
+        }
+      },
+      "learned_weights": {
+        "severity": -0.477,
+        "target_criticality": -0.504,
+        "relation": 0.787,
+        "write_operation": 0.277,
+        "rarity": 0.364,
+        "intel_hit": 0.342,
+        "cross_zone": -0.808,
+        "burst": -0.839,
+        "chain": 1.474
+      }
+    },
+    {
+      "scenario": "hard",
+      "noise_scale": 1.0,
+      "test_days": 15,
+      "train_days": 15,
+      "alerts_per_day_mean": 184.6,
+      "compression_ratio_mean": 2.801,
+      "full_chain_recovered_days": 15,
+      "chains_reported": 39,
+      "chains_all_benign": 15,
+      "rankers": {
+        "severity_baseline": {
+          "average_precision": 0.4135,
+          "precision_at_3": 0.4667,
+          "recall_at_5": 0.3944,
+          "first_true_rank": 1.2,
+          "last_true_rank": 48.0667,
+          "incidents": 66.2,
+          "positives": 3.6
+        },
+        "rule_score": {
+          "average_precision": 0.6964,
+          "precision_at_3": 0.6889,
+          "recall_at_5": 0.65,
+          "first_true_rank": 1.0667,
+          "last_true_rank": 16,
+          "incidents": 66.2,
+          "positives": 3.6
+        },
+        "learned_score": {
+          "average_precision": 0.6745,
+          "precision_at_3": 0.3556,
+          "recall_at_5": 0.7167,
+          "first_true_rank": 1,
+          "last_true_rank": 6.6667,
+          "incidents": 66.2,
+          "positives": 3.6
+        }
+      },
+      "learned_weights": {
+        "severity": -0.297,
+        "target_criticality": -0.852,
+        "relation": 0.445,
+        "write_operation": 0.15,
+        "rarity": 0.243,
+        "intel_hit": 0.116,
+        "cross_zone": -0.937,
+        "burst": -0.288,
+        "chain": 0.741
+      }
+    },
+    {
+      "scenario": "hard",
+      "noise_scale": 2.0,
+      "test_days": 15,
+      "train_days": 15,
+      "alerts_per_day_mean": 384.5,
+      "compression_ratio_mean": 8.921,
+      "full_chain_recovered_days": 15,
+      "chains_reported": 38,
+      "chains_all_benign": 15,
+      "rankers": {
+        "severity_baseline": {
+          "average_precision": 0.3779,
+          "precision_at_3": 0.3778,
+          "recall_at_5": 0.3333,
+          "first_true_rank": 1.8,
+          "last_true_rank": 38.6,
+          "incidents": 43.2667,
+          "positives": 3.5333
+        },
+        "rule_score": {
+          "average_precision": 0.6951,
+          "precision_at_3": 0.6667,
+          "recall_at_5": 0.6611,
+          "first_true_rank": 1.1333,
+          "last_true_rank": 15.7333,
+          "incidents": 43.2667,
+          "positives": 3.5333
+        },
+        "learned_score": {
+          "average_precision": 0.8651,
+          "precision_at_3": 0.8444,
+          "recall_at_5": 0.7111,
+          "first_true_rank": 1,
+          "last_true_rank": 6.5333,
+          "incidents": 43.2667,
+          "positives": 3.5333
+        }
+      },
+      "learned_weights": {
+        "severity": -0.358,
+        "target_criticality": -0.664,
+        "relation": 0.598,
+        "write_operation": 0.169,
+        "rarity": 0.218,
+        "intel_hit": 0.156,
+        "cross_zone": -0.789,
+        "burst": -0.718,
+        "chain": 1.009
+      }
+    },
+    {
+      "scenario": "hard",
+      "noise_scale": 3.0,
+      "test_days": 15,
+      "train_days": 15,
+      "alerts_per_day_mean": 504.3,
+      "compression_ratio_mean": 16.365,
+      "full_chain_recovered_days": 15,
+      "chains_reported": 35,
+      "chains_all_benign": 15,
+      "rankers": {
+        "severity_baseline": {
+          "average_precision": 0.4829,
+          "precision_at_3": 0.4889,
+          "recall_at_5": 0.4333,
+          "first_true_rank": 2.4667,
+          "last_true_rank": 26.2667,
+          "incidents": 30.9333,
+          "positives": 3.3333
+        },
+        "rule_score": {
+          "average_precision": 0.6909,
+          "precision_at_3": 0.6444,
+          "recall_at_5": 0.6278,
+          "first_true_rank": 1.0667,
+          "last_true_rank": 12,
+          "incidents": 30.9333,
+          "positives": 3.3333
+        },
+        "learned_score": {
+          "average_precision": 0.8625,
+          "precision_at_3": 0.7778,
+          "recall_at_5": 0.7333,
+          "first_true_rank": 1,
+          "last_true_rank": 6.0667,
+          "incidents": 30.9333,
+          "positives": 3.3333
+        }
+      },
+      "learned_weights": {
+        "severity": -0.373,
+        "target_criticality": -0.587,
+        "relation": 0.675,
+        "write_operation": 0.171,
+        "rarity": 0.09,
+        "intel_hit": 0.22,
+        "cross_zone": -0.743,
+        "burst": -0.78,
+        "chain": 1.156
+      }
+    }
+  ],
+  "intel_extraction": {
+    "corpus_reports": 6,
+    "rule_precision": 1.0,
+    "rule_recall": 1.0,
+    "rule_f1": 1.0,
+    "counts": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0
+    },
+    "per_type": {
+      "attack_technique": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "cve": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "sha256": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "ipv4": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      "url": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "md5": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "domain": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "sha1": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "proposer_verification": {
+      "proposed_real": 2,
+      "accepted_real": 2,
+      "proposed_fabricated": 6,
+      "accepted_fabricated": 0,
+      "rejected_reasons": [
+        "原文中找不到该字符串",
+        "类型或取值不受支持"
+      ]
+    }
+  },
+  "latency": {
+    "triage_ms_181_alerts": 2.19,
+    "triage_ms_501_alerts": 3.48,
+    "intel_extract_ms_report": 0.19,
+    "post_alert_review_ms_median": 12.53,
+    "post_alert_review_ms_max": 16.64,
+    "demo_alerts": 181
+  },
+  "fault_injection": {
+    "missing_evidence": {
+      "outcome": "partial",
+      "log_agent_status": "unavailable",
+      "fabricated_records": 0
+    },
+    "conflicting_duplicate": "rejected_409",
+    "corrupted_state": {
+      "alerts_loaded": 0,
+      "recovery_notice": true
+    },
+    "model_reporter_verification": {
+      "proposed_valid": 4,
+      "accepted_valid": 4,
+      "proposed_invalid": 8,
+      "accepted_invalid": 0,
+      "rejected_reasons": [
+        "含已确认入侵的断言或处置命令",
+        "引用为空或包含证据范围外的引用",
+        "结论为空、过长或格式无效"
+      ],
+      "note": "模拟一个受日志注入影响、会编造引用和处置命令的模型输出"
+    },
+    "model_proposer_timeout": {
+      "rule_entities_kept": 6,
+      "recorded": "提议器失败：TimeoutError"
+    }
+  },
+  "python": "3.9.6"
+}

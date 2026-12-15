@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentguard"
+dynamic = ["version"]
+description = "协证卫士：面向多智能体安全分析的证据约束与运行时防护系统"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+license-files = ["THIRD_PARTY.md", "third_party/*/LICENSE*", "third_party/*/NOTICE", "third_party/*/UPSTREAM_LICENSE"]
+
+[project.scripts]
+agentguard = "agentguard.server:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "agentguard.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["agentguard*"]
+
+[tool.setuptools.package-data]
+agentguard = [
+    "*.json", "static/*", "data/*.json", "collectors/*",
+    "public_datasets/*", "public_datasets/raw/*", "public_datasets/metadata/*",
+    "public_datasets/licenses/*", "public_paired/*", "public_paired/metadata/*",
+    "public_paired/excerpts/*", "public_traffic/*", "_vendor/*/LICENSE*",
+]

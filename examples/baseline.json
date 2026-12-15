@@ -1,0 +1,58 @@
+{
+  "name": "异常登录 · 配置审查",
+  "auth_logs": [
+    {
+      "timestamp": "2026-10-21T09:10:00+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:10:01+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:10:02+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:10:03+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:10:04+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:10:05+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:10:06+08:00",
+      "user": "operator",
+      "ip": "192.0.2.24",
+      "result": "failure"
+    },
+    {
+      "timestamp": "2026-10-21T09:11:01+08:00",
+      "user": "root",
+      "ip": "192.0.2.24",
+      "result": "success"
+    }
+  ],
+  "config": {
+    "permit_root_login": true,
+    "password_auth": true,
+    "admin_bind": "0.0.0.0"
+  }
+}

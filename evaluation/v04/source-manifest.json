@@ -1,0 +1,31 @@
+{
+  "dataset": "Loghub OpenSSH 2k",
+  "upstream_repository": "https://github.com/logpai/loghub",
+  "commit": "dd61d0952749ee7963bde24220d1be5ede023033",
+  "downloaded_at": "2026-10-21T11:45:53.760936+00:00",
+  "license": "Loghub research/academic data license; not MIT or general commercial permission",
+  "verification_scope": "Public laboratory-log parsing-scale check; no official security/attack labels are assumed.",
+  "files": [
+    {
+      "path": "OpenSSH_2k.log",
+      "upstream_path": "OpenSSH/OpenSSH_2k.log",
+      "url": "https://raw.githubusercontent.com/logpai/loghub/dd61d0952749ee7963bde24220d1be5ede023033/OpenSSH/OpenSSH_2k.log",
+      "bytes": 225216,
+      "sha256": "1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f"
+    },
+    {
+      "path": "LICENSE-Loghub.txt",
+      "upstream_path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/logpai/loghub/dd61d0952749ee7963bde24220d1be5ede023033/LICENSE",
+      "bytes": 553,
+      "sha256": "9ffa6ae259833cdc6e7ed8a0219fec72ef6455fb457b3c44096cb1ac1f0696d4"
+    },
+    {
+      "path": "OpenSSH-README-upstream.md",
+      "upstream_path": "OpenSSH/README.md",
+      "url": "https://raw.githubusercontent.com/logpai/loghub/dd61d0952749ee7963bde24220d1be5ede023033/OpenSSH/README.md",
+      "bytes": 634,
+      "sha256": "49ba1285a035cbc6928bb4446a925687f1835739f5cf76da55b1a65d765770fc"
+    }
+  ]
+}

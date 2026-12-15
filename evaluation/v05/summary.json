@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "generated_at": "2026-10-21T12:40:19.703355+00:00",
+  "dataset": "agentguard-v05-splunk-windows-v1",
+  "upstream_commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+  "expectations_sha256": "33aa9f4d0fbb0e02a9f3bfe02d4e6c4f2d38f118d5b68ec2e44fd54534a6aa80",
+  "cases": [
+    {
+      "case_id": "W01",
+      "file": "raw/security-account-manipulation.xml",
+      "source_sha256": "d989f2eea18d026813b3123a57cd625d3066fdd5b9f2ed0c93dfc596dc4f1fa1",
+      "expected_events": 430,
+      "actual_events": 430,
+      "event_id_counts": {
+        "4728": 4,
+        "4722": 21,
+        "4738": 43,
+        "4724": 21,
+        "4720": 21,
+        "4727": 220,
+        "4670": 100
+      },
+      "provider_counts": {
+        "Microsoft-Windows-Security-Auditing": 430
+      },
+      "selected_rule_match_counts": {
+        "66b6be3d-55d0-4f47-9855-d69df21740ea": 21,
+        "c43c26be-2e87-46c7-8661-284588c5a53e": 4,
+        "d99b79d2-0a6f-4f46-ad8b-260b6e17f982": 0
+      },
+      "field_value_checks": 36,
+      "original_xml_event_mapping_checks": 430,
+      "entity_link_checks": 0,
+      "audit_valid": true,
+      "status": "completed",
+      "passed": true,
+      "errors": [],
+      "scope": "Controlled-capture parsing, preserved fields, selected rule predicates and process-identifier links; not attack accuracy."
+    },
+    {
+      "case_id": "W02",
+      "file": "raw/security-log-cleared.xml",
+      "source_sha256": "fd483a9c03b1cf5b10b4cc8b1500abd782da334647e93db61edee7f7040dce87",
+      "expected_events": 1,
+      "actual_events": 1,
+      "event_id_counts": {
+        "1102": 1
+      },
+      "provider_counts": {
+        "Microsoft-Windows-Eventlog": 1
+      },
+      "selected_rule_match_counts": {
+        "66b6be3d-55d0-4f47-9855-d69df21740ea": 0,
+        "c43c26be-2e87-46c7-8661-284588c5a53e": 0,
+        "d99b79d2-0a6f-4f46-ad8b-260b6e17f982": 1
+      },
+      "field_value_checks": 6,
+      "original_xml_event_mapping_checks": 1,
+      "entity_link_checks": 0,
+      "audit_valid": true,
+      "status": "completed",
+      "passed": true,
+      "errors": [],
+      "scope": "Controlled-capture parsing, preserved fields, selected rule predicates and process-identifier links; not attack accuracy."
+    },
+    {
+      "case_id": "W03",
+      "file": "raw/sysmon-account-create-4201-4700.xml",
+      "source_sha256": "cf051c593a7a396ab8ec4d68f2225ef44890a09c2bc87a35b5387de6d5fb9e59",
+      "expected_events": 500,
+      "actual_events": 500,
+      "event_id_counts": {
+        "10": 452,
+        "1": 34,
+        "11": 13,
+        "22": 1
+      },
+      "provider_counts": {
+        "Microsoft-Windows-Sysmon": 500
+      },
+      "selected_rule_match_counts": {},
+      "field_value_checks": 50,
+      "original_xml_event_mapping_checks": 500,
+      "entity_link_checks": 7,
+      "audit_valid": true,
+      "status": "completed",
+      "passed": true,
+      "errors": [],
+      "scope": "Controlled-capture parsing, preserved fields, selected rule predicates and process-identifier links; not attack accuracy."
+    }
+  ],
+  "passed_count": 3,
+  "case_count": 3,
+  "all_passed": true,
+  "scope": "Public controlled-laboratory Windows captures; no attack scripts executed, no human-label or third-party accuracy claim."
+}

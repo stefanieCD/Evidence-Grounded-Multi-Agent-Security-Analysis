@@ -1,0 +1,117 @@
+{
+  "dataset_id": "agentguard-v05-splunk-windows-v1",
+  "upstream_repository": "https://github.com/splunk/attack_data",
+  "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+  "license": "Apache-2.0",
+  "data_kind": "Public controlled-laboratory Windows event captures from Splunk Attack Range; not this project synthetic logs and not enterprise production telemetry.",
+  "acquisition": "Read-only official raw/LFS download; LFS object hashes and sizes verified; no attack scripts executed.",
+  "original_files": [
+    {
+      "local_path": "raw/security-account-manipulation.xml",
+      "upstream_path": "datasets/attack_techniques/T1098/account_manipulation/xml-windows-security.log",
+      "sha256": "d989f2eea18d026813b3123a57cd625d3066fdd5b9f2ed0c93dfc596dc4f1fa1",
+      "bytes": 508813,
+      "event_count": 430,
+      "event_id_counts": {
+        "4728": 4,
+        "4722": 21,
+        "4738": 43,
+        "4724": 21,
+        "4720": 21,
+        "4727": 220,
+        "4670": 100
+      },
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1098/account_manipulation/xml-windows-security.log",
+      "download_url": "https://media.githubusercontent.com/media/splunk/attack_data/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1098/account_manipulation/xml-windows-security.log"
+    },
+    {
+      "local_path": "raw/security-log-cleared.xml",
+      "upstream_path": "datasets/attack_techniques/T1070.001/windows_event_log_cleared/windows-security.log",
+      "sha256": "fd483a9c03b1cf5b10b4cc8b1500abd782da334647e93db61edee7f7040dce87",
+      "bytes": 878,
+      "event_count": 1,
+      "event_id_counts": {
+        "1102": 1
+      },
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1070.001/windows_event_log_cleared/windows-security.log",
+      "download_url": "https://media.githubusercontent.com/media/splunk/attack_data/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1070.001/windows_event_log_cleared/windows-security.log"
+    },
+    {
+      "local_path": "full_sources/sysmon-account-create.xml",
+      "upstream_path": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+      "sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+      "bytes": 11560462,
+      "event_count": 6386,
+      "event_id_counts": {
+        "16": 1,
+        "10": 5653,
+        "1": 350,
+        "4": 2,
+        "11": 221,
+        "13": 37,
+        "3": 25,
+        "22": 81,
+        "6": 8,
+        "12": 8
+      },
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+      "download_url": "https://media.githubusercontent.com/media/splunk/attack_data/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log"
+    }
+  ],
+  "excerpt": {
+    "local_path": "raw/sysmon-account-create-4201-4700.xml",
+    "sha256": "cf051c593a7a396ab8ec4d68f2225ef44890a09c2bc87a35b5387de6d5fb9e59",
+    "bytes": 935056,
+    "event_count": 500,
+    "source_file": "full_sources/sysmon-account-create.xml",
+    "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+    "source_event_range_1based_inclusive": [
+      4201,
+      4700
+    ],
+    "source_byte_range_0based_half_open": [
+      7640251,
+      8575307
+    ],
+    "selection": "Purposive contiguous original-event window containing observed account-creation and cleanup processes; not random, not the full experiment.",
+    "transformation": "Exact contiguous byte slice; no XML reserialization, no inserted events, no field rewriting."
+  },
+  "metadata_files": [
+    {
+      "local_path": "LICENSE-Splunk-Apache-2.0.txt",
+      "upstream_path": "LICENSE",
+      "bytes": 11344,
+      "sha256": "8505946b2464fa90223996d99eecbc7639a86648ca071f0cac21695be2623a0a",
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/LICENSE"
+    },
+    {
+      "local_path": "upstream/README.md",
+      "upstream_path": "README.md",
+      "bytes": 6499,
+      "sha256": "849931b69b5ec45132478071de895ab0e12503b5bc9864ae129137ed443c0ae2",
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/README.md"
+    },
+    {
+      "local_path": "upstream/account_manipulation.yml",
+      "upstream_path": "datasets/attack_techniques/T1098/account_manipulation/account_manipulation.yml",
+      "bytes": 433,
+      "sha256": "fde455db916bdea4129f97a6ff549e0842515fd36902dd009b945d3ab75d245a",
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1098/account_manipulation/account_manipulation.yml"
+    },
+    {
+      "local_path": "upstream/windows_event_log_cleared.yml",
+      "upstream_path": "datasets/attack_techniques/T1070.001/windows_event_log_cleared/data.yml",
+      "bytes": 646,
+      "sha256": "34d1a2ced220c8793a47462240ef801289969bc7eb2f256c69205079f3294483",
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1070.001/windows_event_log_cleared/data.yml"
+    },
+    {
+      "local_path": "upstream/atomic_red_team.yml",
+      "upstream_path": "datasets/attack_techniques/T1136.001/atomic_red_team/atomic_red_team.yml",
+      "bytes": 1613,
+      "sha256": "2fa07b9b0e4f12546affaff43b336e075337739a61e365e0fd70a9cc7831679b",
+      "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/atomic_red_team.yml"
+    }
+  ],
+  "frozen_at": "2026-10-21T12:13:19.367268+00:00"
+}

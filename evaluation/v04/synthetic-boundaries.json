@@ -1,0 +1,401 @@
+{
+  "dataset_id": "agentguard-v04-boundary-v1",
+  "version": "1.0.0",
+  "authorship": "AI-assisted independently authored synthetic cases; no human annotation or third-party validation claimed",
+  "frozen_semantics": {
+    "window": "closed [t-window_seconds,t]",
+    "threshold": 5,
+    "window_seconds": 300,
+    "burst_group": [
+      "host",
+      "canonicalIP"
+    ],
+    "spray_group": [
+      "host",
+      "canonicalIP"
+    ],
+    "spray_threshold": "distinct failed user count",
+    "success_group": [
+      "host",
+      "canonicalIP",
+      "user"
+    ],
+    "success_order": "failure time before success, or equal timestamp with smaller original line number",
+    "deduplication": "first satisfying window per group and rule",
+    "absolute_time": "only ISO timestamp with explicit timezone; no inferred year/timezone"
+  },
+  "cases": [
+    {
+      "id": "B01",
+      "title": "闭区间恰好300秒",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B01.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:03:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:05:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 5,
+        "rationale": "同主机同IP五条失败，首尾差恰好300秒，闭区间包含首条。"
+      }
+    },
+    {
+      "id": "B02",
+      "title": "超过边界1秒",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B02.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:03:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:05:01+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [],
+        "expected_correlation_count": 0,
+        "expected_record_count": 5,
+        "rationale": "首尾差301秒；任意300秒闭区间最多四次失败。"
+      }
+    },
+    {
+      "id": "B03",
+      "title": "跨主机失败不得累加",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B03.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:10+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-b\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:40+08:00\",\"host\":\"audit-host-b\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [],
+        "expected_correlation_count": 0,
+        "expected_record_count": 5,
+        "rationale": "同IP的失败分成两台主机3+2；各host+IP均低于阈值。"
+      }
+    },
+    {
+      "id": "B04",
+      "title": "同IP五个不同账号喷洒",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B04.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"aqua\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:10+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"birch\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"cedar\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"dune\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:40+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"elm\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_password_spray"
+        ],
+        "expected_correlation_count": 2,
+        "expected_record_count": 5,
+        "rationale": "同host+IP在40秒内五次失败且五个不同user，满足burst与spray。"
+      }
+    },
+    {
+      "id": "B05",
+      "title": "失败后成功且首失败在边界",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B05.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:05:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "expected_correlation_count": 2,
+        "expected_record_count": 6,
+        "rationale": "成功时间300秒；同host+IP+user前置五次失败都在[0,300]。"
+      }
+    },
+    {
+      "id": "B06",
+      "title": "成功先于所有失败",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B06.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 6,
+        "rationale": "成功发生时没有前置失败；后来五次失败只构成burst。"
+      }
+    },
+    {
+      "id": "B07",
+      "title": "成功窗口首条失效",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B07.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:40+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:05:01+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 6,
+        "rationale": "失败本身在80秒内形成burst；成功的[1,301]只剩四次前置失败。"
+      }
+    },
+    {
+      "id": "B08",
+      "title": "classic syslog缺年份不能计算窗口",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B08.log",
+        "text": "Oct 21 09:00:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\nOct 21 09:00:30 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\nOct 21 09:01:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\nOct 21 09:01:30 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\nOct 21 09:02:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\nOct 21 09:02:30 audit-host-a sshd[2100]: Accepted password for alice from 198.51.100.27 port 40222 ssh2",
+        "format": "syslog",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [],
+        "expected_correlation_count": 0,
+        "expected_record_count": 6,
+        "rationale": "经典syslog只有月日时分秒；无年份与时区，不补造绝对时间，不产生时间窗关联。"
+      }
+    },
+    {
+      "id": "B09",
+      "title": "同timestamp原行失败在成功之前",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B09.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "expected_correlation_count": 2,
+        "expected_record_count": 6,
+        "rationale": "时间相同但五条失败的原始行号在成功前，前置条件成立。"
+      }
+    },
+    {
+      "id": "B10",
+      "title": "同timestamp原行成功在失败之前",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B10.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 6,
+        "rationale": "相同时间按行序判断；成功前没有失败，不产生失败后成功。"
+      }
+    },
+    {
+      "id": "B11",
+      "title": "IPv6等价表示共用同一分组",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B11.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"2001:db8::27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"2001:0db8:0000:0000:0000:0000:0000:0027\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:40+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"2001:db8::27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"2001:0db8:0000:0000:0000:0000:0000:0027\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"2001:db8::27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 5,
+        "rationale": "两个文本表示同一IPv6地址；canonicalIP归一后五次失败。"
+      }
+    },
+    {
+      "id": "B12",
+      "title": "输入乱序按时间关联",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B12.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:05:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst",
+          "ag_success_after_failures"
+        ],
+        "expected_correlation_count": 2,
+        "expected_record_count": 6,
+        "rationale": "虽然成功输入行最早，按绝对时间排序后五次失败都先于成功且在300秒内。"
+      }
+    },
+    {
+      "id": "B13",
+      "title": "跨源IP失败不得累加",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B13.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:10+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.28\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:40+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.28\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [],
+        "expected_correlation_count": 0,
+        "expected_record_count": 5,
+        "rationale": "同主机同user的失败按源IP分成3+2，不能合并为五次。"
+      }
+    },
+    {
+      "id": "B14",
+      "title": "重复账号不补足喷洒阈值",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B14.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"aqua\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:10+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"aqua\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"birch\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"birch\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:40+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"cedar\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 5,
+        "rationale": "五次失败只有三个不同user；满足burst但不满足五个不同账号喷洒。"
+      }
+    },
+    {
+      "id": "B15",
+      "title": "不同账号成功不能接前账号失败",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B15.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:40+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:20+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:40+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"bob\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 6,
+        "rationale": "五条失败的user是alice；bob成功不属于同host+IP+user分组。"
+      }
+    },
+    {
+      "id": "B16",
+      "title": "时区表示等价",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B16.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T01:00:30Z\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T01:01:30+00:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 5,
+        "rationale": "显式时区归一到UTC后，五次失败只相隔120秒。"
+      }
+    },
+    {
+      "id": "B17",
+      "title": "成功记录不能补足失败数",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B17.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:30+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00+08:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"success\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [],
+        "expected_correlation_count": 0,
+        "expected_record_count": 5,
+        "rationale": "只有四次失败；成功不是第五条失败，不成立三个关联规则。"
+      }
+    },
+    {
+      "id": "B18",
+      "title": "ISO syslog带时区的边界",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B18.log",
+        "text": "2026-10-21T09:00:00+08:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\n2026-10-21T09:01:00+08:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\n2026-10-21T09:02:00+08:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\n2026-10-21T09:03:00+08:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2\n2026-10-21T09:05:00+08:00 audit-host-a sshd[2100]: Failed password for alice from 198.51.100.27 port 40222 ssh2",
+        "format": "syslog",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [
+          "ag_failed_burst"
+        ],
+        "expected_correlation_count": 1,
+        "expected_record_count": 5,
+        "rationale": "ISO syslog明确年份时区，五条同组失败在闭区间300秒内。"
+      }
+    },
+    {
+      "id": "B19",
+      "title": "ISO缺时区不能当作绝对时间",
+      "kind": "independently_authored_synthetic_boundary",
+      "request": {
+        "filename": "B19.jsonl",
+        "text": "{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:00:30\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:01:30\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}\n{\"product\":\"linux\",\"service\":\"sshd\",\"timestamp\":\"2026-10-21T09:02:00\",\"host\":\"audit-host-a\",\"fields\":{\"user\":\"alice\",\"ip\":\"198.51.100.27\",\"result\":\"failure\"},\"message\":\"synthetic boundary validation; no observed intrusion label\"}",
+        "format": "jsonl",
+        "window_seconds": 300,
+        "threshold": 5
+      },
+      "truth": {
+        "expected_rule_ids": [],
+        "expected_correlation_count": 0,
+        "expected_record_count": 5,
+        "rationale": "ISO虽含年份但缺时区；接口仅带时区ISO是绝对时间，不能假定本机时区计算窗口。"
+      }
+    }
+  ]
+}
