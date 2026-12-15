@@ -1,0 +1,48 @@
+{
+  "id": "sigma_windows",
+  "name": "SigmaHQ Windows extension",
+  "commit": "05d1031f537e830b76da53bae2400c5814c89165",
+  "version": "6-rule-extension",
+  "source_url": "https://github.com/SigmaHQ/sigma/tree/05d1031f537e830b76da53bae2400c5814c89165",
+  "license": "DRL-1.1",
+  "usage": "Windows进程创建、进程访问、注册表事件匹配；新增6条固定原规则。",
+  "files": [
+    {
+      "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_net_user_add.yml",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_net_user_add.yml",
+      "sha256": "6e9c5d7ef5eaab2ecc8064d6f4176b22d9cd31676ad190ce554414212b7a4206",
+      "modified": false
+    },
+    {
+      "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd.yml",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd.yml",
+      "sha256": "aaa77a412c21e6e98226e130b58f552c9e1a758bb0ae16822225b2fbc284b10c",
+      "modified": false
+    },
+    {
+      "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_susp_eventlog_clear.yml",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_susp_eventlog_clear.yml",
+      "sha256": "8e7219c92a73b60128a7192521879f97407d37c12a1c567a6975247340cb5624",
+      "modified": false
+    },
+    {
+      "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line.yml",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line.yml",
+      "sha256": "4c09404614acf0ea647b33482d9e5314d43603f79b946f25c5cf124e16083992",
+      "modified": false
+    },
+    {
+      "path": "third_party/sigma_windows/original/rules/windows/process_access/proc_access_win_lsass_dump_comsvcs_dll.yml",
+      "upstream_path": "rules/windows/process_access/proc_access_win_lsass_dump_comsvcs_dll.yml",
+      "sha256": "f5d1a158c4cce63db599f3ce4f231769304f3c7cbbc4909e25bf833028524e67",
+      "modified": false
+    },
+    {
+      "path": "third_party/sigma_windows/original/rules/windows/registry/registry_set/registry_set_disable_defender_firewall.yml",
+      "upstream_path": "rules/windows/registry/registry_set/registry_set_disable_defender_firewall.yml",
+      "sha256": "c1f58cf72b157d6d538caf5bf6a7ef77291f6c6603373d9bc8200dcf22a227c7",
+      "modified": false
+    }
+  ],
+  "license_sha256": "d5f4c36a0528e01cfdd9e4fc60879201d3af49b41c520200643d321fe53da5f9"
+}

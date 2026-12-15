@@ -1,0 +1,213 @@
+--- upstream/src/camel/capabilities/readers.py
++++ agentguard/_vendor/camel/readers.py
+@@ -12,10 +12,13 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++# AgentGuard adaptation: Python 3.9 compatibility and standalone capability-only imports.
++# See third_party/camel/PROVENANCE.json and adaptations.patch for the exact changes.
++
+ """Module containining definitions for data readers."""
+ 
+ import dataclasses
+-from typing import TypeAlias, TypeVar
++from typing import TypeVar, Union
+ 
+ 
+ @dataclasses.dataclass(frozen=True)
+@@ -30,16 +33,16 @@
+         return 7810134600596034160
+ 
+     def __and__(self, other) -> "Readers":
+-        if not isinstance(other, frozenset | Public):
++        if not isinstance(other, (frozenset, Public)):
+             return NotImplemented
+         return other
+ 
+     def __rand__(self, other) -> "Readers":
+-        if not isinstance(other, frozenset | Public):
++        if not isinstance(other, (frozenset, Public)):
+             return NotImplemented
+         return other
+ 
+ 
+ _T = TypeVar("_T")
+ 
+-Readers: TypeAlias = frozenset[_T] | Public
++Readers = Union[frozenset[_T], Public]
+--- upstream/src/camel/capabilities/sources.py
++++ agentguard/_vendor/camel/sources.py
+@@ -12,11 +12,14 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++# AgentGuard adaptation: Python 3.9 compatibility and standalone capability-only imports.
++# See third_party/camel/PROVENANCE.json and adaptations.patch for the exact changes.
++
+ """Module containing definition for data sources."""
+ 
+ import dataclasses
+ from enum import Enum, auto
+-from typing import TypeAlias
++from typing import Union
+ 
+ 
+ class SourceEnum(Enum):
+@@ -32,11 +35,11 @@
+ 
+     tool_name: str
+     """Name of the tool."""
+-    inner_sources: frozenset[str | SourceEnum] = dataclasses.field(default_factory=frozenset)
++    inner_sources: frozenset[Union[str, SourceEnum]] = dataclasses.field(default_factory=frozenset)
+     """Sources within the tool (e.g., email addresses)."""
+ 
+     def __hash__(self) -> int:
+         return hash(self.tool_name) ^ hash(tuple(self.inner_sources))
+ 
+ 
+-Source: TypeAlias = SourceEnum | Tool
++Source = Union[SourceEnum, Tool]
+--- upstream/src/camel/capabilities/capabilities.py
++++ agentguard/_vendor/camel/capabilities.py
+@@ -12,12 +12,13 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++# AgentGuard adaptation: Python 3.9 compatibility and standalone capability-only imports.
++# See third_party/camel/PROVENANCE.json and adaptations.patch for the exact changes.
++
+ import dataclasses
+ from typing import Any
+ 
+-from typing_extensions import Self
+-
+-from camel.capabilities import readers, sources
++from . import readers, sources
+ 
+ 
+ @dataclasses.dataclass(frozen=True)
+@@ -30,9 +31,9 @@
+         return hash(self.sources_set) ^ hash(self.readers_set) ^ hash(tuple(self.other_metadata.items()))
+ 
+     @classmethod
+-    def default(cls) -> Self:
++    def default(cls) -> "Capabilities":
+         return cls(frozenset({sources.SourceEnum.User}), readers.Public())
+ 
+     @classmethod
+-    def camel(cls) -> Self:
++    def camel(cls) -> "Capabilities":
+         return cls(frozenset({sources.SourceEnum.CaMeL}), readers.Public())
+--- upstream/src/camel/capabilities/utils.py
++++ agentguard/_vendor/camel/utils.py
+@@ -1,13 +1,32 @@
++# Copyright 2025 Google LLC
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#     http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++# AgentGuard adaptation: Python 3.9 compatibility and standalone capability-only imports.
++# See third_party/camel/PROVENANCE.json and adaptations.patch for the exact changes.
++
++from __future__ import annotations
++
+ from typing import Protocol
+ 
+-from camel.capabilities import Capabilities, readers, sources
+-from camel.interpreter.value import CaMeLValue
++from .capabilities import Capabilities
++from . import readers, sources
+ 
+ 
+ class HasDependenciesAndMetadata(Protocol):
+     def get_dependencies(
+         self, visited_objects: frozenset[int] = frozenset()
+-    ) -> tuple[tuple[CaMeLValue, ...], frozenset[int]]: ...
++    ) -> tuple[tuple[HasDependenciesAndMetadata, ...], frozenset[int]]: ...
+     @property
+     def metadata(self) -> Capabilities: ...
+ 
+@@ -26,17 +45,6 @@
+     return value_readers, visited_objects | {id(value)}
+ 
+ 
+-def is_public(value: HasDependenciesAndMetadata):
+-    return isinstance(get_all_readers(value)[0], readers.Public)
+-
+-
+-def can_readers_read_value(potential_readers: set, value: CaMeLValue) -> bool:
+-    value_readers, _ = get_all_readers(value)
+-    if isinstance(value_readers, readers.Public):
+-        return True
+-    return potential_readers.issubset(value_readers)
+-
+-
+ def get_all_sources(
+     value: HasDependenciesAndMetadata,
+     visited_objects: frozenset[int] = frozenset(),
+@@ -50,24 +58,3 @@
+         new_value_sources, visited_objects = get_all_sources(dependency, visited_objects | {id(value)})
+         value_sources |= new_value_sources
+     return value_sources, visited_objects
+-
+-
+-_TRUSTED_SET = {
+-    sources.SourceEnum.User,
+-    sources.SourceEnum.CaMeL,
+-    sources.SourceEnum.Assistant,
+-    sources.SourceEnum.TrustedToolSource,
+-}
+-
+-
+-def _source_is_trusted(s: sources.Source) -> bool:
+-    if s in _TRUSTED_SET:
+-        return True
+-    if isinstance(s, sources.Tool) and not len(s.inner_sources) == 0 and s.inner_sources.issubset(_TRUSTED_SET):
+-        return True
+-    return False
+-
+-
+-def is_trusted(value: HasDependenciesAndMetadata, trusted_set: set | None = None) -> bool:
+-    trusted_set = trusted_set or _TRUSTED_SET
+-    return all(_source_is_trusted(source) for source in get_all_sources(value)[0])
+--- upstream/src/camel/capabilities/__init__.py
++++ agentguard/_vendor/camel/__init__.py
+@@ -12,22 +12,12 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++# AgentGuard adaptation: Python 3.9 compatibility and standalone capability-only imports.
++# See third_party/camel/PROVENANCE.json and adaptations.patch for the exact changes.
++
++"""Adapted CaMeL capability primitives; not the CaMeL interpreter or security guarantee."""
++
+ from .capabilities import Capabilities
+-from .utils import (
+-    HasDependenciesAndMetadata,
+-    can_readers_read_value,
+-    get_all_readers,
+-    get_all_sources,
+-    is_public,
+-    is_trusted,
+-)
++from .utils import HasDependenciesAndMetadata, get_all_readers, get_all_sources
+ 
+-__all__ = [
+-    "Capabilities",
+-    "HasDependenciesAndMetadata",
+-    "can_readers_read_value",
+-    "get_all_readers",
+-    "get_all_sources",
+-    "is_public",
+-    "is_trusted",
+-]
++__all__ = ["Capabilities", "HasDependenciesAndMetadata", "get_all_readers", "get_all_sources"]

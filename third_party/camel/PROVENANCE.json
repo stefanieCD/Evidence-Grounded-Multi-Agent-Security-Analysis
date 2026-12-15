@@ -1,0 +1,57 @@
+{
+  "upstream_repository": "https://github.com/google-research/camel-prompt-injection",
+  "commit": "f083b6b396399d3b3c7f2ddaf613a5945eaf32d8",
+  "license": "Apache-2.0",
+  "upstream_notice_present": false,
+  "upstream_license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "files": [
+    {
+      "upstream_path": "src/camel/capabilities/readers.py",
+      "local_path": "agentguard/_vendor/camel/readers.py",
+      "upstream_sha256": "2a2fa5fac21f22f7904b687e6452209b6cbf8ff339d925f15c0ea829716b1aa0",
+      "local_sha256": "3106e66e65d56c6a71751d187276cc6eaec1ec33f8a84a7ef5a3ea4231a9d31f",
+      "upstream_bytes": 1416,
+      "local_bytes": 1585
+    },
+    {
+      "upstream_path": "src/camel/capabilities/sources.py",
+      "local_path": "agentguard/_vendor/camel/sources.py",
+      "upstream_sha256": "38ed50f59cb67bf3cad13226e03724e48f0d637a5b2e6569bf95caa9c674aa91",
+      "local_sha256": "f1a0a54063ef57ddc2c47b6ac22561d63dba09f0100a7c7b5558b207f7d0dc89",
+      "upstream_bytes": 1238,
+      "local_bytes": 1411
+    },
+    {
+      "upstream_path": "src/camel/capabilities/capabilities.py",
+      "local_path": "agentguard/_vendor/camel/capabilities.py",
+      "upstream_sha256": "46a779a6eff0e3e7f35639abe5eff57b2afeee76e8cd02f60f547f56d07ef19f",
+      "local_sha256": "2e1396cc94ab0200ae90c05c23a580dc827e343fd550aae51ab4f96386776a67",
+      "upstream_bytes": 1296,
+      "local_bytes": 1439
+    },
+    {
+      "upstream_path": "src/camel/capabilities/utils.py",
+      "local_path": "agentguard/_vendor/camel/utils.py",
+      "upstream_sha256": "f31b42f30fc83e265f11fcd46dbb559b2aa65310697ceee4c0247112d8e14766",
+      "local_sha256": "c8dcde941d44b75d24fcc8a0aebbd37204b6d3c996e8295280ffa80698651e53",
+      "upstream_bytes": 2624,
+      "local_bytes": 2394
+    },
+    {
+      "upstream_path": "src/camel/capabilities/__init__.py",
+      "local_path": "agentguard/_vendor/camel/__init__.py",
+      "upstream_sha256": "11d1567103849c8d500805a365d2addbbe765e986cbccadcb5606ef616cf9ae6",
+      "local_sha256": "50326ddb05b23984a524afea3ec3873c1d261960e72414aafb671b77e8041572",
+      "upstream_bytes": 950,
+      "local_bytes": 1059
+    }
+  ],
+  "scope": "Capability primitive derivative only; no CaMeL interpreter, model pipeline or security guarantee.",
+  "changes": [
+    "Use Python 3.9-compatible typing Union and isinstance tuple syntax.",
+    "Remove typing_extensions Self and use quoted local return annotations.",
+    "Replace absolute camel imports and interpreter value type with a structural dependency protocol.",
+    "Preserve get_all_readers/get_all_sources propagation bodies; omit unused trust and convenience helpers.",
+    "Limit package exports and add explicit modification notices."
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "sigma",
+  "name": "SigmaHQ curated rules",
+  "version": "11-rule-subset",
+  "commit": "05d1031f537e830b76da53bae2400c5814c89165",
+  "source_url": "https://github.com/SigmaHQ/sigma/tree/05d1031f537e830b76da53bae2400c5814c89165",
+  "license": "DRL-1.1",
+  "usage": "复用11条检测规则定义，原始YAML未修改；本项目编译为JSON并以有限语法本地匹配，不使用pySigma引擎。",
+  "modifications": [
+    "增加中文显示标题、固定来源URI与源文件hash；选择条件及作者保留。",
+    "自研受限匹配器支持本文子集，不支持任意Sigma规则；缺失字段结果为未知。"
+  ],
+  "limitations": [
+    "规则命中仅说明输入符合检测条件，不证明入侵。",
+    "匹配结果必须显示原作者；规则的误报场景原样保留。"
+  ],
+  "license_source": "https://raw.githubusercontent.com/SigmaHQ/Detection-Rule-License/bcbdc605172d00390572cd774ba395ec9e975dfc/LICENSE.Detection.Rules.md",
+  "license_sha256": "d5f4c36a0528e01cfdd9e4fc60879201d3af49b41c520200643d321fe53da5f9",
+  "files": [
+    {
+      "path": "rules/linux/builtin/sshd/lnx_sshd_susp_ssh.yml",
+      "sha256": "8e0302ef07eabcb04ee3d63ffcedce173270ca20e6b6213c83a3d7db8630ce9e",
+      "modified": false
+    },
+    {
+      "path": "rules/linux/builtin/syslog/lnx_syslog_security_tools_disabling_syslog.yml",
+      "sha256": "98bd182838ebfff1398cbb287557f07cf070926ee5dfaee9a95b053ba915a8bb",
+      "modified": false
+    },
+    {
+      "path": "rules/linux/builtin/cron/lnx_cron_crontab_file_modification.yml",
+      "sha256": "57fae599a26cc85cc62453bdbff9c226cbffc940bf4e66dc2933244abe937f3e",
+      "modified": false
+    },
+    {
+      "path": "rules/linux/builtin/clamav/lnx_clamav_relevant_message.yml",
+      "sha256": "ee7a303e38cd842a556d10aa86cb0985853bc869fae1fc425aa11fee0fa695db",
+      "modified": false
+    },
+    {
+      "path": "rules/linux/builtin/vsftpd/lnx_vsftpd_susp_error_messages.yml",
+      "sha256": "955277148926b4fd458ba9152a2ff52c6b076af9b57b172c191e744a7ca69d96",
+      "modified": false
+    },
+    {
+      "path": "rules/linux/builtin/lnx_privileged_user_creation.yml",
+      "sha256": "d3077e7863686f8da3428c8b3d5ab819648fc0dbeead29ac1792ab138a28f967",
+      "modified": false
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_audit_log_cleared.yml",
+      "sha256": "ac270c491cfcd9f5ed3b69f3d7cd73b7e87166d761ca0b5ded4238e5117476b9",
+      "modified": false
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_user_creation.yml",
+      "sha256": "07e4a4b8899f265946a0f17b524526e3350fb64e0a6751975272df84ef96df85",
+      "modified": false
+    },
+    {
+      "path": "rules/windows/builtin/security/account_management/win_security_member_added_security_enabled_global_group.yml",
+      "sha256": "736fb719c542cf616e84ad34ac086aed1288c42a7ef82fae945abb1e5c4908ea",
+      "modified": false
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_susp_scheduled_task_delete_or_disable.yml",
+      "sha256": "00d85d1f9ce41f74063b9f7b7c91bf4a687e04ed81e80d91f32bfe29729e1599",
+      "modified": false
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_disable_event_auditing.yml",
+      "sha256": "99ac00be54aede209446f25755eda6b8a754fdf3ac4a0166b39acc881fd6abd6",
+      "modified": false
+    }
+  ]
+}

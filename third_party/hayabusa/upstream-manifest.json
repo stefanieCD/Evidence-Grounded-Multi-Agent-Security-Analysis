@@ -1,0 +1,26 @@
+{
+  "name": "Hayabusa",
+  "version": "4.2.0",
+  "commit": "daa14e355b2858bc6b5c40ac592ee246c7a3f79f",
+  "rules_commit": "e9a98d49313eed67fe1a2c21c0b108e04fdebe66",
+  "source_url": "https://github.com/Yamato-Security/hayabusa",
+  "source_archive": "https://github.com/Yamato-Security/hayabusa/archive/daa14e355b2858bc6b5c40ac592ee246c7a3f79f.tar.gz",
+  "rules_source": "https://github.com/Yamato-Security/hayabusa-rules/tree/e9a98d49313eed67fe1a2c21c0b108e04fdebe66",
+  "license": "AGPL-3.0 (engine); DRL-1.1 (rules)",
+  "asset_checksums": {
+    "mac-aarch64": "b488486561a8ab73ca753f330d997853eb9f5d0563a9e8bfeada4571c4b3c828",
+    "mac-x64": "7981c6e74c2f2540b7fe3924da7ecc1762ed7293d9362f3a114669c9b19893dc",
+    "win-x64": "e8e49805bf94f5feb425cffae904f526257c1b6bf8dedfa07c28e9aa585a387b",
+    "win-aarch64": "ecee914101ae281ba4aae0c48925a1ada19211b82bf0c9334e5d391446d59bf2",
+    "lin-x64-gnu": "955d483adf2e952cdeed06a4057b81acd11dd8c208e18f1f5c8eb37cc09b6d1c",
+    "lin-aarch64-gnu": "d67d79e3ac22201e59bc3d47611fa4560ccfcba4527b0b9cf38ce8e96d4d0ec2"
+  },
+  "upstream_modifications": [],
+  "local_adaptations": [
+    "scripts/setup_hayabusa.py",
+    "agentguard/hayabusa_adapter.py",
+    "agentguard/integrations.py",
+    "agentguard/static/"
+  ],
+  "distribution": "Official executable/rules are downloaded by optional setup, not embedded in this app archive. Full corresponding upstream source is pinned above; no upstream patches."
+}

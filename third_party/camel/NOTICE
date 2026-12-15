@@ -1,0 +1,18 @@
+CaMeL capability-module adaptation for AgentGuard
+
+Upstream: https://github.com/google-research/camel-prompt-injection
+Commit: f083b6b396399d3b3c7f2ddaf613a5945eaf32d8
+Copyright 2025 Google LLC
+Licensed under the Apache License, Version 2.0 (included as LICENSE).
+
+The upstream checkout contains no root NOTICE file. This notice records our
+attribution and modifications; it is not a claim of upstream endorsement.
+
+Adapted files: src/camel/capabilities/{__init__,capabilities,readers,sources,utils}.py.
+Changes: Python 3.9 compatibility; relative imports; a structural dependency
+protocol instead of the full interpreter; removal of unused convenience/trust
+helpers; explicit modification notices and limited exports. Exact upstream and
+local hashes are in PROVENANCE.json; changes are in adaptations.patch.
+
+Only capability primitives are reused. AgentGuard does not embed the full
+CaMeL interpreter or reproduce the paper's complete design or security proof.

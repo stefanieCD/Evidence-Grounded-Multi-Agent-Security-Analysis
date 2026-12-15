@@ -1,0 +1,138 @@
+{
+  "component": "Drain3",
+  "version": "0.9.11",
+  "upstream_repository": "https://github.com/logpai/Drain3",
+  "upstream_tag": "v0.9.11",
+  "upstream_commit": "78d3cae4bcac329c4e4f275d416562e10c5c446e",
+  "upstream_commit_date": "2022-07-17",
+  "license_expression": "MIT AND Apache-2.0",
+  "license_explanation": "Drain core MIT; copied simple_profiler.py Apache-2.0; cachetools MIT.",
+  "integration_type": "vendored_core_subset",
+  "runtime_entrypoint": "agentguard.log_mining.mine_logs",
+  "dependencies": [
+    {
+      "component": "cachetools",
+      "version": "4.2.1",
+      "upstream_repository": "https://github.com/tkem/cachetools",
+      "upstream_commit": "16c77042c5734fa465788a386be84fc63cb68e71",
+      "license": "MIT",
+      "scope": "unchanged Cache and LRUCache classes only"
+    }
+  ],
+  "files": [
+    {
+      "path": "agentguard/_vendor/drain3/drain.py",
+      "sha256": "966d12de745d6f3d3cecfd88efb76dd6c16ab827c224a604c3d4fc88fa199352",
+      "upstream_path": "drain3/drain.py",
+      "upstream_sha256": "d594c6fbc9c281cefe8463718dcbd7b6b2cca2682d74459d7be13d9f560f2c89",
+      "source_url": "https://github.com/logpai/Drain3/blob/78d3cae4bcac329c4e4f275d416562e10c5c446e/drain3/drain.py",
+      "license": "MIT",
+      "adaptations": [
+        "relative cachetools import",
+        "relative simple_profiler import",
+        "adaptation notice comment"
+      ]
+    },
+    {
+      "path": "agentguard/_vendor/drain3/simple_profiler.py",
+      "sha256": "908fcddb957b7cb8aaefcb8dc25b0c7301fcde96bf657ccfc197c57fbabaf850",
+      "upstream_path": "drain3/simple_profiler.py",
+      "upstream_sha256": "908fcddb957b7cb8aaefcb8dc25b0c7301fcde96bf657ccfc197c57fbabaf850",
+      "source_url": "https://github.com/logpai/Drain3/blob/78d3cae4bcac329c4e4f275d416562e10c5c446e/drain3/simple_profiler.py",
+      "license": "Apache-2.0",
+      "adaptations": []
+    },
+    {
+      "path": "agentguard/_vendor/cachetools/cache.py",
+      "sha256": "c6edd007e94f271ccbd946f9baf0926836dfc16878435dea436f724e70cb861f",
+      "upstream_path": "cachetools/cache.py",
+      "upstream_sha256": "c6edd007e94f271ccbd946f9baf0926836dfc16878435dea436f724e70cb861f",
+      "source_url": "https://github.com/tkem/cachetools/blob/16c77042c5734fa465788a386be84fc63cb68e71/cachetools/cache.py",
+      "license": "MIT",
+      "adaptations": []
+    },
+    {
+      "path": "agentguard/_vendor/cachetools/lru.py",
+      "sha256": "b00c45d04f08d26b9811c347951b03696674140064f66fefd7e6ae1c69d15771",
+      "upstream_path": "cachetools/lru.py",
+      "upstream_sha256": "b00c45d04f08d26b9811c347951b03696674140064f66fefd7e6ae1c69d15771",
+      "source_url": "https://github.com/tkem/cachetools/blob/16c77042c5734fa465788a386be84fc63cb68e71/cachetools/lru.py",
+      "license": "MIT",
+      "adaptations": []
+    }
+  ],
+  "licenses": [
+    {
+      "path": "third_party/drain3/LICENSE-Drain3-MIT.txt",
+      "sha256": "5bb48eead3bcc5613fae4d8a59a9248e9a3828f2c2d8cf772c543f2d2d1aee8c",
+      "spdx": "MIT"
+    },
+    {
+      "path": "third_party/drain3/LICENSE-cachetools-MIT.txt",
+      "sha256": "5a3a9b15293d0f4c54d1fb51cf0f51a711f0cf582f80a0e7330478670c17f67b",
+      "spdx": "MIT"
+    },
+    {
+      "path": "third_party/drain3/LICENSE-SimpleProfiler-Apache-2.0.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "spdx": "Apache-2.0"
+    }
+  ],
+  "local_adapters": [
+    "agentguard/log_mining.py",
+    "agentguard/_vendor/drain3/__init__.py",
+    "agentguard/_vendor/cachetools/__init__.py"
+  ],
+  "excluded_upstream_features": [
+    "TemplateMiner",
+    "jsonpickle",
+    "snapshot deserialization",
+    "file/Redis/Kafka persistence",
+    "arbitrary configuration files"
+  ],
+  "configuration": {
+    "depth": 4,
+    "sim_th": 0.4,
+    "max_children": 100,
+    "parametrize_numeric_tokens": false,
+    "max_clusters_default": 500,
+    "cluster_limit_policy": "retain_existing_skip_new"
+  },
+  "bounds": {
+    "max_lines": 10000,
+    "max_input_bytes": 1048576,
+    "max_line_characters": 4096,
+    "max_clusters": 500,
+    "samples_per_cluster": 3
+  },
+  "paper": {
+    "title": "Drain: An Online Log Parsing Approach with Fixed Depth Tree",
+    "authors": [
+      "Pinjia He",
+      "Jieming Zhu",
+      "Zibin Zheng",
+      "Michael R. Lyu"
+    ],
+    "venue": "IEEE ICWS",
+    "year": 2017,
+    "url": "https://jiemingzhu.github.io/pub/pjhe_icws2017.pdf"
+  },
+  "maintenance_review": {
+    "reviewed_at": "2026-10-21",
+    "latest_official_tag_observed": "v0.9.11",
+    "master_commit_observed": "0fb6d6e1828838fa05c8f6fa5cda878e02ea79c7",
+    "master_commit_date": "2025-02-04",
+    "note": "Old release; pin and review upgrades, no claim of active upstream maintenance."
+  },
+  "verification": {
+    "python_versions": [
+      "3.9.6",
+      "3.12.14"
+    ],
+    "adapter_tests": 16,
+    "upstream_drain_tests": 7,
+    "result": "passed",
+    "algorithm_ast_matches_after_import_normalization": true
+  },
+  "interpretation": "Template grouping only. Counts and templates are not risk verdicts, verified facts or attack confirmation. Raw text remains untrusted."
+}
