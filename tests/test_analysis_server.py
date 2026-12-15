@@ -376,7 +376,7 @@ class RealAnalysisHTTPTests(unittest.TestCase):
         self.assertEqual(restored, exported)
         self.assertTrue(restored["audit"]["valid"])
         components = self.fetch("/api/components")[1]
-        self.assertEqual({c["id"] for c in components["components"]}, {"drain3", "sigma", "camel", "hayabusa", "agentdojo"})
+        self.assertEqual({c["id"] for c in components["components"]}, {"drain3", "sigma", "camel", "hayabusa", "agentdojo", "langgraph"})
 
     def test_sealed_failed_batch_keeps_integrity_after_restart(self):
         with patch("agentguard.batch.mine_logs", side_effect=RuntimeError("internal details must stay private")):
