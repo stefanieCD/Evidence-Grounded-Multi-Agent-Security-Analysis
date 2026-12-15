@@ -1,0 +1,8 @@
+# Frozen research inputs and manifests are verified byte-for-byte.
+* -text
+*.gz binary
+*.zip binary
+*.pcap binary
+*.png binary
+*.bat -text
+*.command text eol=lf
