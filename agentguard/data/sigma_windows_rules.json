@@ -1,0 +1,444 @@
+{
+  "component": {
+    "id": "sigma_windows",
+    "name": "SigmaHQ Windows extension",
+    "commit": "05d1031f537e830b76da53bae2400c5814c89165",
+    "version": "6-rule-extension",
+    "source_url": "https://github.com/SigmaHQ/sigma/tree/05d1031f537e830b76da53bae2400c5814c89165",
+    "license": "DRL-1.1",
+    "usage": "Windows进程创建、进程访问、注册表事件匹配；新增6条固定原规则。",
+    "files": [
+      {
+        "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_net_user_add.yml",
+        "upstream_path": "rules/windows/process_creation/proc_creation_win_net_user_add.yml",
+        "sha256": "6e9c5d7ef5eaab2ecc8064d6f4176b22d9cd31676ad190ce554414212b7a4206",
+        "modified": false
+      },
+      {
+        "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd.yml",
+        "upstream_path": "rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd.yml",
+        "sha256": "aaa77a412c21e6e98226e130b58f552c9e1a758bb0ae16822225b2fbc284b10c",
+        "modified": false
+      },
+      {
+        "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_susp_eventlog_clear.yml",
+        "upstream_path": "rules/windows/process_creation/proc_creation_win_susp_eventlog_clear.yml",
+        "sha256": "8e7219c92a73b60128a7192521879f97407d37c12a1c567a6975247340cb5624",
+        "modified": false
+      },
+      {
+        "path": "third_party/sigma_windows/original/rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line.yml",
+        "upstream_path": "rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line.yml",
+        "sha256": "4c09404614acf0ea647b33482d9e5314d43603f79b946f25c5cf124e16083992",
+        "modified": false
+      },
+      {
+        "path": "third_party/sigma_windows/original/rules/windows/process_access/proc_access_win_lsass_dump_comsvcs_dll.yml",
+        "upstream_path": "rules/windows/process_access/proc_access_win_lsass_dump_comsvcs_dll.yml",
+        "sha256": "f5d1a158c4cce63db599f3ce4f231769304f3c7cbbc4909e25bf833028524e67",
+        "modified": false
+      },
+      {
+        "path": "third_party/sigma_windows/original/rules/windows/registry/registry_set/registry_set_disable_defender_firewall.yml",
+        "upstream_path": "rules/windows/registry/registry_set/registry_set_disable_defender_firewall.yml",
+        "sha256": "c1f58cf72b157d6d538caf5bf6a7ef77291f6c6603373d9bc8200dcf22a227c7",
+        "modified": false
+      }
+    ],
+    "license_sha256": "d5f4c36a0528e01cfdd9e4fc60879201d3af49b41c520200643d321fe53da5f9"
+  },
+  "rules": [
+    {
+      "title": "New User Created Via Net.EXE",
+      "id": "cd219ff3-fa99-45d4-8380-a7d15116c6dc",
+      "related": [
+        {
+          "id": "b9f0e6f5-09b4-4358-bae4-08408705bd5c",
+          "type": "similar"
+        }
+      ],
+      "status": "test",
+      "description": "Identifies the creation of local users via the net.exe command.",
+      "references": [
+        "https://eqllib.readthedocs.io/en/latest/analytics/014c3f51-89c6-40f1-ac9c-5688f26090ab.html",
+        "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1136.001/T1136.001.md"
+      ],
+      "author": "Endgame, JHasenbusch (adapted to Sigma for oscd.community)",
+      "date": "2018-10-30",
+      "modified": "2023-02-21",
+      "tags": [
+        "attack.persistence",
+        "attack.t1136.001"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "detection": {
+        "selection_img": [
+          {
+            "Image|endswith": [
+              "\\net.exe",
+              "\\net1.exe"
+            ]
+          },
+          {
+            "OriginalFileName": [
+              "net.exe",
+              "net1.exe"
+            ]
+          }
+        ],
+        "selection_cli": {
+          "CommandLine|contains|all": [
+            "user",
+            "add"
+          ]
+        },
+        "condition": "all of selection_*"
+      },
+      "falsepositives": [
+        "Legitimate user creation.",
+        "Better use event IDs for user creation rather than command line rules."
+      ],
+      "level": "medium",
+      "title_zh": "通过 Net 命令创建账号",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/process_creation/proc_creation_win_net_user_add.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "6e9c5d7ef5eaab2ecc8064d6f4176b22d9cd31676ad190ce554414212b7a4206",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_net_user_add.yml"
+    },
+    {
+      "title": "Suspicious Encoded PowerShell Command Line",
+      "id": "ca2092a1-c273-4878-9b4b-0d60115bf5ea",
+      "status": "test",
+      "description": "Detects suspicious powershell process starts with base64 encoded commands (e.g. Emotet)",
+      "references": [
+        "https://app.any.run/tasks/6217d77d-3189-4db2-a957-8ab239f3e01e"
+      ],
+      "author": "Florian Roth (Nextron Systems), Markus Neis, Jonhnathan Ribeiro, Daniil Yugoslavskiy, Anton Kutepov, oscd.community",
+      "date": "2018-09-03",
+      "modified": "2023-04-06",
+      "tags": [
+        "attack.execution",
+        "attack.t1059.001"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "detection": {
+        "selection_img": [
+          {
+            "Image|endswith": [
+              "\\powershell.exe",
+              "\\pwsh.exe"
+            ]
+          },
+          {
+            "OriginalFileName": [
+              "PowerShell.EXE",
+              "pwsh.dll"
+            ]
+          }
+        ],
+        "selection_cli_enc": {
+          "CommandLine|contains": " -e"
+        },
+        "selection_cli_content": {
+          "CommandLine|contains": [
+            " JAB",
+            " SUVYI",
+            " SQBFAFgA",
+            " aQBlAHgA",
+            " aWV4I",
+            " IAA",
+            " IAB",
+            " UwB",
+            " cwB"
+          ]
+        },
+        "selection_standalone": {
+          "CommandLine|contains": [
+            ".exe -ENCOD ",
+            " BA^J e-"
+          ]
+        },
+        "filter_optional_remote_signed": {
+          "CommandLine|contains": " -ExecutionPolicy remotesigned "
+        },
+        "condition": "selection_img and (all of selection_cli_* or selection_standalone) and not 1 of filter_optional_*"
+      },
+      "level": "high",
+      "regression_tests_path": "regression_data/rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd/info.yml",
+      "title_zh": "可疑编码 PowerShell 启动",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "aaa77a412c21e6e98226e130b58f552c9e1a758bb0ae16822225b2fbc284b10c",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd.yml"
+    },
+    {
+      "title": "Suspicious Eventlog Clearing or Configuration Change Activity",
+      "id": "cc36992a-4671-4f21-a91d-6c2b72a2edf5",
+      "status": "stable",
+      "description": "Detects the clearing or configuration tampering of EventLog using utilities such as \"wevtutil\", \"powershell\" and \"wmic\".\nThis technique were seen used by threat actors and ransomware strains in order to evade defenses.\n",
+      "references": [
+        "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070.001/T1070.001.md",
+        "https://eqllib.readthedocs.io/en/latest/analytics/5b223758-07d6-4100-9e11-238cfdd0fe97.html",
+        "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil",
+        "https://gist.github.com/fovtran/ac0624983c7722e80a8f5a4babb170ee",
+        "https://jdhnet.wordpress.com/2017/12/19/changing-the-location-of-the-windows-event-logs/",
+        "https://www.linkedin.com/posts/huntress-labs_when-a-sketchy-incident-hits-your-network-activity-7304940371078238208-Th_l/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAJTlRcB28IaUtg03HUU-IdliwzoAL1flGc",
+        "https://stackoverflow.com/questions/66011412/how-to-clear-a-event-log-in-powershell-7",
+        "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventing.reader.eventlogsession.clearlog?view=windowsdesktop-9.0&viewFallbackFrom=dotnet-plat-ext-5.0#System_Diagnostics_Eventing_Reader_EventLogSession_ClearLog_System_String_",
+        "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventlog.clear"
+      ],
+      "author": "Ecco, Daniil Yugoslavskiy, oscd.community, D3F7A5105, Swachchhanda Shrawan Poudel (Nextron Systems)",
+      "date": "2019-09-26",
+      "modified": "2026-06-01",
+      "tags": [
+        "attack.defense-impairment",
+        "attack.t1685.005",
+        "attack.t1685.001",
+        "car.2016-04-002"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "detection": {
+        "selection_wevtutil_img": [
+          {
+            "Image|endswith": "\\wevtutil.exe"
+          },
+          {
+            "OriginalFileName": "wevtutil.exe"
+          }
+        ],
+        "selection_wevtutil_cmd": {
+          "CommandLine|contains": [
+            "clear-log ",
+            " cl ",
+            "set-log ",
+            " sl ",
+            "lfn:"
+          ]
+        },
+        "selection_other_ps_img": {
+          "Image|endswith": [
+            "\\powershell.exe",
+            "\\powershell_ise.exe",
+            "\\pwsh.exe"
+          ]
+        },
+        "selection_other_ps_cmd": [
+          {
+            "CommandLine|contains": [
+              "Clear-EventLog ",
+              "Remove-EventLog ",
+              "Limit-EventLog ",
+              "Clear-WinEvent "
+            ]
+          },
+          {
+            "CommandLine|contains|all": [
+              "Eventing.Reader.EventLogSession",
+              "ClearLog"
+            ]
+          },
+          {
+            "CommandLine|contains|all": [
+              "Diagnostics.EventLog",
+              "Clear"
+            ]
+          }
+        ],
+        "selection_other_wmi": {
+          "Image|endswith": [
+            "\\powershell.exe",
+            "\\powershell_ise.exe",
+            "\\pwsh.exe",
+            "\\wmic.exe"
+          ],
+          "CommandLine|contains": "ClearEventLog"
+        },
+        "filter_main_msiexec": {
+          "ParentImage": [
+            "C:\\Windows\\SysWOW64\\msiexec.exe",
+            "C:\\Windows\\System32\\msiexec.exe"
+          ],
+          "CommandLine|contains": " sl "
+        },
+        "condition": "((all of selection_wevtutil_*) or (all of selection_other_ps_*) or selection_other_wmi) and not 1 of filter_main_*"
+      },
+      "falsepositives": [
+        "Admin activity",
+        "Scripts and administrative tools used in the monitored environment",
+        "Maintenance activity"
+      ],
+      "level": "high",
+      "title_zh": "事件日志清空或配置更改命令",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/process_creation/proc_creation_win_susp_eventlog_clear.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "8e7219c92a73b60128a7192521879f97407d37c12a1c567a6975247340cb5624",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_susp_eventlog_clear.yml"
+    },
+    {
+      "title": "HackTool - Mimikatz Execution",
+      "id": "a642964e-bead-4bed-8910-1bb4d63e3b4d",
+      "status": "test",
+      "description": "Detection well-known mimikatz command line arguments",
+      "references": [
+        "https://www.slideshare.net/heirhabarov/hunting-for-credentials-dumping-in-windows-environment",
+        "https://tools.thehacker.recipes/mimikatz/modules"
+      ],
+      "author": "Teymur Kheirkhabarov, oscd.community, David ANDRE (additional keywords), Tim Shelton",
+      "date": "2019-10-22",
+      "modified": "2023-02-21",
+      "tags": [
+        "attack.credential-access",
+        "attack.t1003.001",
+        "attack.t1003.002",
+        "attack.t1003.004",
+        "attack.t1003.005",
+        "attack.t1003.006"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "detection": {
+        "selection_tools_name": {
+          "CommandLine|contains": [
+            "DumpCreds",
+            "mimikatz"
+          ]
+        },
+        "selection_function_names": {
+          "CommandLine|contains": [
+            "::aadcookie",
+            "::detours",
+            "::memssp",
+            "::mflt",
+            "::ncroutemon",
+            "::ngcsign",
+            "::printnightmare",
+            "::skeleton",
+            "::preshutdown",
+            "::mstsc",
+            "::multirdp"
+          ]
+        },
+        "selection_module_names": {
+          "CommandLine|contains": [
+            "rpc::",
+            "token::",
+            "crypto::",
+            "dpapi::",
+            "sekurlsa::",
+            "kerberos::",
+            "lsadump::",
+            "privilege::",
+            "process::",
+            "vault::"
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "falsepositives": [
+        "Unlikely"
+      ],
+      "level": "high",
+      "regression_tests_path": "regression_data/rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line/info.yml",
+      "title_zh": "凭据工具相关命令行特征",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "4c09404614acf0ea647b33482d9e5314d43603f79b946f25c5cf124e16083992",
+      "upstream_path": "rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line.yml"
+    },
+    {
+      "title": "Lsass Memory Dump via Comsvcs DLL",
+      "id": "a49fa4d5-11db-418c-8473-1e014a8dd462",
+      "status": "test",
+      "description": "Detects adversaries leveraging the MiniDump export function from comsvcs.dll via rundll32 to perform a memory dump from lsass.",
+      "references": [
+        "https://twitter.com/shantanukhande/status/1229348874298388484",
+        "https://modexp.wordpress.com/2019/08/30/minidumpwritedump-via-com-services-dll/"
+      ],
+      "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)",
+      "date": "2020-10-20",
+      "modified": "2023-11-29",
+      "tags": [
+        "attack.credential-access",
+        "attack.t1003.001"
+      ],
+      "logsource": {
+        "category": "process_access",
+        "product": "windows"
+      },
+      "detection": {
+        "selection": {
+          "TargetImage|endswith": "\\lsass.exe",
+          "SourceImage|endswith": "\\rundll32.exe",
+          "CallTrace|contains": "comsvcs.dll"
+        },
+        "condition": "selection"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "high",
+      "title_zh": "Comsvcs 访问 LSASS 进程",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/process_access/proc_access_win_lsass_dump_comsvcs_dll.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "f5d1a158c4cce63db599f3ce4f231769304f3c7cbbc4909e25bf833028524e67",
+      "upstream_path": "rules/windows/process_access/proc_access_win_lsass_dump_comsvcs_dll.yml"
+    },
+    {
+      "title": "Disable Microsoft Defender Firewall via Registry",
+      "id": "974515da-6cc5-4c95-ae65-f97f9150ec7f",
+      "status": "test",
+      "description": "Adversaries may disable or modify system firewalls in order to bypass controls limiting network usage",
+      "references": [
+        "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.004/T1562.004.md#atomic-test-2---disable-microsoft-defender-firewall-via-registry"
+      ],
+      "author": "frack113",
+      "date": "2022-01-09",
+      "modified": "2024-03-25",
+      "tags": [
+        "attack.defense-impairment",
+        "attack.t1686.003"
+      ],
+      "logsource": {
+        "category": "registry_set",
+        "product": "windows"
+      },
+      "detection": {
+        "selection": {
+          "TargetObject|contains": "\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\",
+          "TargetObject|endswith": "\\EnableFirewall",
+          "Details": "DWORD (0x00000000)"
+        },
+        "condition": "selection"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "medium",
+      "regression_tests_path": "regression_data/rules/windows/registry/registry_set/registry_set_disable_defender_firewall/info.yml",
+      "simulation": [
+        {
+          "type": "atomic-red-team",
+          "name": "Disable Microsoft Defender Firewall via Registry",
+          "technique": "T1562.004",
+          "atomic_guid": "afedc8c4-038c-4d82-b3e5-623a95f8a612"
+        }
+      ],
+      "title_zh": "注册表关闭 Defender 防火墙",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/registry/registry_set/registry_set_disable_defender_firewall.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "c1f58cf72b157d6d538caf5bf6a7ef77291f6c6603373d9bc8200dcf22a227c7",
+      "upstream_path": "rules/windows/registry/registry_set/registry_set_disable_defender_firewall.yml"
+    }
+  ]
+}

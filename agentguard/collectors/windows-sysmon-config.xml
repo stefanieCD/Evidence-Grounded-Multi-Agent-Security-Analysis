@@ -1,0 +1,15 @@
+<!-- Optional starter configuration. Review volume and organizational policy before install.
+     New installations only; never automatically replaces an existing Sysmon configuration.
+     Sources: https://learn.microsoft.com/sysinternals/downloads/sysmon -->
+<Sysmon schemaversion="4.50">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <RuleGroup name="Process lineage" groupRelation="or"><ProcessCreate onmatch="exclude" /></RuleGroup>
+    <RuleGroup name="Network context" groupRelation="or"><NetworkConnect onmatch="exclude"><DestinationIp condition="is">127.0.0.1</DestinationIp><DestinationIp condition="is">::1</DestinationIp></NetworkConnect></RuleGroup>
+    <RuleGroup name="DNS context" groupRelation="or"><DnsQuery onmatch="exclude"><QueryName condition="is">localhost</QueryName></DnsQuery></RuleGroup>
+    <RuleGroup name="Executable and script creation" groupRelation="or"><FileCreate onmatch="include"><TargetFilename condition="end with">.exe</TargetFilename><TargetFilename condition="end with">.dll</TargetFilename><TargetFilename condition="end with">.ps1</TargetFilename><TargetFilename condition="end with">.bat</TargetFilename><TargetFilename condition="end with">.vbs</TargetFilename></FileCreate></RuleGroup>
+    <RuleGroup name="Persistence registry context" groupRelation="or"><RegistryEvent onmatch="include"><TargetObject condition="contains">\CurrentVersion\Run</TargetObject><TargetObject condition="contains">\CurrentControlSet\Services\</TargetObject><TargetObject condition="contains">\Winlogon\</TargetObject></RegistryEvent></RuleGroup>
+    <RuleGroup name="Credential process access" groupRelation="or"><ProcessAccess onmatch="include"><TargetImage condition="end with">\lsass.exe</TargetImage></ProcessAccess></RuleGroup>
+    <RuleGroup name="Remote thread context" groupRelation="or"><CreateRemoteThread onmatch="include"><TargetImage condition="end with">\lsass.exe</TargetImage></CreateRemoteThread></RuleGroup>
+  </EventFiltering>
+</Sysmon>

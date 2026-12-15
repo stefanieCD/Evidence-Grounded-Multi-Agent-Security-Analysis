@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "provider": "Splunk BOTS v1",
+  "repository": "https://github.com/splunk/botsv1",
+  "commit": "97fb3f25d2b6dcdcd4d0aa23864587ac2093a321",
+  "license": "CC0-1.0",
+  "scope": "官方公开安全实验场景的原始 Windows Sysmon 与独立 Splunk Stream TCP 传感器记录。仅按行摘录，不修改事件时间、IP、端口或内容；按批次投递历史数据，不宣称在线生产主机采集。",
+  "sources": {
+    "windows": {
+      "file": "botsv1.XmlWinEventLog-Microsoft-Windows-Sysmon-Operational.json.gz",
+      "source_url": "https://s3.amazonaws.com/botsdataset/botsv1/json-by-sourcetype/botsv1.XmlWinEventLog-Microsoft-Windows-Sysmon-Operational.json.gz",
+      "compression": "gzip",
+      "compressed_bytes": 145011879,
+      "compressed_sha256": "6bccc720bbd7491e57b62a74a280cda274ce9e82c846b9891feb775be8a92c5b",
+      "bytes": 2962438719,
+      "sha256": "d8f495b4254e7e4f58d60f5e23e69db83471cacbeb997986b6e175acc25b379b",
+      "line_count": 830390,
+      "bundled": false
+    },
+    "traffic": {
+      "file": "botsv1.stream-tcp.json.gz",
+      "source_url": "https://s3.amazonaws.com/botsdataset/botsv1/json-by-sourcetype/botsv1.stream-tcp.json.gz",
+      "compression": "gzip",
+      "compressed_bytes": 519277203,
+      "compressed_sha256": "9da097a46aad63eb8cc6ffa52ef23f7baee6a07cec3b458abe2da3bc63a3a887",
+      "bytes": 9937122073,
+      "sha256": "2e1b3f7d6c3bd076a3d61a4d343b87eb0aff5d6a94f0542e00e1ac63a3a88f72",
+      "line_count": 1754602,
+      "bundled": false
+    }
+  },
+  "metadata_resources": [
+    {
+      "resource": "metadata/Splunk-BOTS-CC0.txt",
+      "bytes": 6555,
+      "sha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673"
+    },
+    {
+      "resource": "metadata/Splunk-BOTS-README.md",
+      "bytes": 9720,
+      "sha256": "9940792fc33d21e2b9db68549dc36b29f5be8dc45af605c78e39b7f5ad5e5b48"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "botsv1-wscript-tcp",
+      "title": "脚本进程外联与子进程补证",
+      "provider": "Splunk BOTS v1",
+      "paired_capture": true,
+      "license": "CC0-1.0",
+      "capture_kind": "public_controlled_lab",
+      "traffic_format": "splunk_stream_jsonl",
+      "traffic_unit": "records",
+      "description": "同一主机、同一进程的原始 Sysmon 与独立 Stream TCP 日志按两轮投递；保留来源时间与五元组。",
+      "provenance": {
+        "source_urls": [
+          "https://s3.amazonaws.com/botsdataset/botsv1/json-by-sourcetype/botsv1.XmlWinEventLog-Microsoft-Windows-Sysmon-Operational.json.gz",
+          "https://s3.amazonaws.com/botsdataset/botsv1/json-by-sourcetype/botsv1.stream-tcp.json.gz"
+        ],
+        "license": "CC0-1.0",
+        "scenario": "BOTS v1 / we8105desk / 2016-08-24",
+        "independent_sensor": "Splunk Stream stream:tcp",
+        "windows_sensor": "Microsoft Windows Sysmon",
+        "timestamp_modified": false,
+        "endpoint_modified": false,
+        "extraction": "Exact source export lines retained; result._raw extracted verbatim; Windows XML structurally normalized."
+      },
+      "limitations": [
+        "公开实验数据的摘录，不能作为部署规模或检测准确率基准。",
+        "流量为上游独立 Stream 传感器导出的连接记录，随包不含 PCAP。",
+        "随包可验证选取原文、转换及配对；完整上游 gzip 未随包，需下载后验证整档哈希和原始字节坐标。",
+        "相同五元组及邻近时间支持关联，不代表已证明恶意；子进程线索仍需独立复核。"
+      ],
+      "counts": {
+        "windows": 6,
+        "traffic": 2
+      },
+      "excerpts": {
+        "windows": {
+          "resource": "excerpts/botsv1-wscript-tcp-windows.jsonl.gz",
+          "bytes": 32797,
+          "sha256": "27f2e67d809b67209eb75366a0b5e54ab2393de14401799a63d1969499336705",
+          "compressed_bytes": 5718,
+          "compressed_sha256": "04c67ca2a16d7573486b37620e5bc66590c23ea3b7678a1f83e86f48761c9261"
+        },
+        "traffic": {
+          "resource": "excerpts/botsv1-wscript-tcp-traffic.jsonl.gz",
+          "bytes": 4994,
+          "sha256": "745b190790382afa8eb543a189f1ca0b9a3beb6957e411e39bc531b3365f265f",
+          "compressed_bytes": 1216,
+          "compressed_sha256": "bd84cc0bc2d48ed6d2aecbca149d2f199ab8039b3121370eb434d94bdec9cfd8"
+        }
+      },
+      "records": {
+        "windows": [
+          {
+            "source_record": 221106,
+            "source_byte_start": 796315291,
+            "source_byte_end": 796329945,
+            "original_record_sha256": "7674ad8574fe06525df5c8e6662bca0b8c73d4b363cc37c2b0cacfe8b8a8ae67",
+            "raw_sha256": "7db14555afeff892dcced09a68a1dc982662b75068f9a091807e856c0d1d2b37"
+          },
+          {
+            "source_record": 217102,
+            "source_byte_start": 782105326,
+            "source_byte_end": 782108954,
+            "original_record_sha256": "7ebd721929f3ed9da932e67e4bef11f4ac48ba88105d560c2f989ee9f791ad7f",
+            "raw_sha256": "97e2ee93cf4e660cf4ea446373632a1307231333494bfd0c18519cdbb10836de"
+          },
+          {
+            "source_record": 217088,
+            "source_byte_start": 782055718,
+            "source_byte_end": 782059378,
+            "original_record_sha256": "b387e0fda45ad6bb7b40ed7d2d65c1ef7e886dea689f64293cee3f68a4e00ee8",
+            "raw_sha256": "833f705e8c8f215eda623eafe16c7cd3159c10ce7d59270627f700553b37d035"
+          },
+          {
+            "source_record": 217087,
+            "source_byte_start": 782052156,
+            "source_byte_end": 782055717,
+            "original_record_sha256": "c92704c3653311e9cd1280b23b89c53fb70a2e5f1692d89f2db00a3918178b22",
+            "raw_sha256": "7450b966669b5e964debb4b5790148fc85afb20e52db8cc70272613b589d908d"
+          },
+          {
+            "source_record": 217074,
+            "source_byte_start": 782005809,
+            "source_byte_end": 782010668,
+            "original_record_sha256": "f53e426271f912be0b0639f34b5f4869bac79397bfa6ce7c48a95725ace58777",
+            "raw_sha256": "33d00d30b9691db501e285abe1e2a6f70a88df65f7c00664d17f0132c9b0e584"
+          },
+          {
+            "source_record": 217070,
+            "source_byte_start": 781993106,
+            "source_byte_end": 781995535,
+            "original_record_sha256": "a9fcfa8132e68d74db4f613f2d85cd0b708bcc931e69793d90c86200f9f98ade",
+            "raw_sha256": "627a8c0889363d6296d8591ea89b7a5db2eae287c95dc2773f7ff0196b20e5ef"
+          }
+        ],
+        "traffic": [
+          {
+            "source_record": 267097,
+            "source_byte_start": 1542990856,
+            "source_byte_end": 1542993335,
+            "original_record_sha256": "3d4132c6404e765e4d3f28f2fb18f5588e6ae91bb441133c7cf5f2b00193d08c",
+            "raw_sha256": "767b489f6e80fbbfef291a75acdcbe08997d91ce5dbaf455cdad18f51cfc0933"
+          },
+          {
+            "source_record": 267096,
+            "source_byte_start": 1542988342,
+            "source_byte_end": 1542990855,
+            "original_record_sha256": "7c7bb804c981b881e22dd46670033fc2fd20f3668d0db99ae0341213f9203064",
+            "raw_sha256": "21522aecb5cd223a0815aa3c65d75856ae07ff0b3868109deadb2fbc981a98b6"
+          }
+        ]
+      },
+      "rounds": [
+        {
+          "windows_indices": [
+            1,
+            2,
+            3
+          ],
+          "traffic_indices": [
+            1
+          ],
+          "title": "首次归案：脚本进程及第一条独立外联"
+        },
+        {
+          "windows_indices": [
+            4,
+            5,
+            6
+          ],
+          "traffic_indices": [
+            2
+          ],
+          "title": "追加补证：第二条外联、子进程及终止记录"
+        }
+      ],
+      "pairs": [
+        {
+          "windows_index": 3,
+          "traffic_index": 1
+        },
+        {
+          "windows_index": 4,
+          "traffic_index": 2
+        }
+      ],
+      "original_event_time": {
+        "start": "2016-08-24T16:43:21.232989900Z",
+        "end": "2016-08-24T16:48:21.634093Z",
+        "timezone": "UTC"
+      }
+    },
+    {
+      "id": "botsv1-explorer-tcp",
+      "title": "桌面进程多连接关联对照",
+      "provider": "Splunk BOTS v1",
+      "paired_capture": true,
+      "license": "CC0-1.0",
+      "capture_kind": "public_controlled_lab",
+      "traffic_format": "splunk_stream_jsonl",
+      "traffic_unit": "records",
+      "description": "同一桌面进程的原始 HTTP/TLS 连接按三轮补充，验证不能仅凭联网就认定恶意。",
+      "provenance": {
+        "source_urls": [
+          "https://s3.amazonaws.com/botsdataset/botsv1/json-by-sourcetype/botsv1.XmlWinEventLog-Microsoft-Windows-Sysmon-Operational.json.gz",
+          "https://s3.amazonaws.com/botsdataset/botsv1/json-by-sourcetype/botsv1.stream-tcp.json.gz"
+        ],
+        "license": "CC0-1.0",
+        "scenario": "BOTS v1 / we8105desk / 2016-08-10",
+        "independent_sensor": "Splunk Stream stream:tcp",
+        "windows_sensor": "Microsoft Windows Sysmon",
+        "timestamp_modified": false,
+        "endpoint_modified": false,
+        "extraction": "Exact source export lines retained; result._raw extracted verbatim; Windows XML structurally normalized."
+      },
+      "limitations": [
+        "公开实验数据的摘录，不能作为部署规模或检测准确率基准。",
+        "流量为上游独立 Stream 传感器导出的连接记录，随包不含 PCAP。",
+        "随包可验证选取原文、转换及配对；完整上游 gzip 未随包，需下载后验证整档哈希和原始字节坐标。",
+        "相同五元组及邻近时间支持关联，不代表已证明恶意；子进程线索仍需独立复核。"
+      ],
+      "counts": {
+        "windows": 9,
+        "traffic": 9
+      },
+      "excerpts": {
+        "windows": {
+          "resource": "excerpts/botsv1-explorer-tcp-windows.jsonl.gz",
+          "bytes": 33233,
+          "sha256": "a5f4ad32e6f283fd8e73433584c3bfbcc9284998eebb50477860dc6984a41dd3",
+          "compressed_bytes": 2244,
+          "compressed_sha256": "5af0a64d37cb9abcb4ec0628a482aa3534fb6fc5e22d7aa5d20591e1fb8e4ff4"
+        },
+        "traffic": {
+          "resource": "excerpts/botsv1-explorer-tcp-traffic.jsonl.gz",
+          "bytes": 47742,
+          "sha256": "7c78bca3a22b023afe903d8118c35d7242dba972656d26a902a837c86ccba793",
+          "compressed_bytes": 4704,
+          "compressed_sha256": "735864e2699c34860bd7b39f80da50890ef908085eb24c5f027fc052d22bd4e5"
+        }
+      },
+      "records": {
+        "windows": [
+          {
+            "source_record": 564943,
+            "source_byte_start": 2020651651,
+            "source_byte_end": 2020655413,
+            "original_record_sha256": "7e7f335f73055e5b2423b781f4cd8227b12e5a49d5c5b6407d5b41d583f8940f",
+            "raw_sha256": "5c343da99a5088c29958836a7fe71f0a6913e28ec6e5c4e275032ca3c3dc7d08"
+          },
+          {
+            "source_record": 564942,
+            "source_byte_start": 2020647909,
+            "source_byte_end": 2020651650,
+            "original_record_sha256": "2da919ea7141c60e1726c4ba91304ea893c387b213a543cfd37fb6b0cece5793",
+            "raw_sha256": "9e3cdfee2a1c92bf6c2b947593cb1846fed99ae279d5cfe2d50107d6ae0b48fc"
+          },
+          {
+            "source_record": 564941,
+            "source_byte_start": 2020644167,
+            "source_byte_end": 2020647908,
+            "original_record_sha256": "d406982b5038d821a62a89de3d22279574bc9f88759c0288e1bc9b84aed24a10",
+            "raw_sha256": "891710d57ff77a33ac88eec3e401f7a09570d598d3924f6985a03a594c472a0c"
+          },
+          {
+            "source_record": 564940,
+            "source_byte_start": 2020640425,
+            "source_byte_end": 2020644166,
+            "original_record_sha256": "ed175be43065e24cae3d5f13576d730a9572f99d0614edd35eef5af6bb54a0d8",
+            "raw_sha256": "283cad32913882e61ad754cfb2961c4edff3a315b28daed24f1cd5c768989650"
+          },
+          {
+            "source_record": 564939,
+            "source_byte_start": 2020636887,
+            "source_byte_end": 2020640424,
+            "original_record_sha256": "7336c4823624c427d2b8c2587e1a51e96119f741ca37cb45024f77f2ae240a72",
+            "raw_sha256": "80f8a58ff5c7d5fe12821831ab93f638d274935fd3b7f59d868031569d590138"
+          },
+          {
+            "source_record": 563920,
+            "source_byte_start": 2017035590,
+            "source_byte_end": 2017039250,
+            "original_record_sha256": "8da640b3f3378e47fd77b8d7443e2dc716577bde8445897404c769700f5d663d",
+            "raw_sha256": "7dc15cbc776eebfa73895dbb61b9e869d1c36443c335b1502533df298dd36f2e"
+          },
+          {
+            "source_record": 563918,
+            "source_byte_start": 2017028392,
+            "source_byte_end": 2017032083,
+            "original_record_sha256": "9c17028d59e62e4a6d60b4fa671b576780ceaea7c6ffc4d019d127a8001aaa84",
+            "raw_sha256": "3d39b4724d3abc14b82b3657ed8b409c04534b16d2ae71d79c184113c3effb60"
+          },
+          {
+            "source_record": 562029,
+            "source_byte_start": 2010223674,
+            "source_byte_end": 2010227334,
+            "original_record_sha256": "9133d3be417683cdc8dd7d748284150fd12004819b04172e9bc4fe43f2a59233",
+            "raw_sha256": "296a147ecbf2bbdc67a75aa76b19b5d4e37a15167794262939b753605b3bea94"
+          },
+          {
+            "source_record": 562028,
+            "source_byte_start": 2010219982,
+            "source_byte_end": 2010223673,
+            "original_record_sha256": "30434efe2ba3c33e97d14e4c92e7f87eb68838fd736808b72e5d2d1abb72c722",
+            "raw_sha256": "dca203d8f692ee713413fa96d4b76318165aed76e708197861cd74c0e9e1b35a"
+          }
+        ],
+        "traffic": [
+          {
+            "source_record": 1140216,
+            "source_byte_start": 6440073131,
+            "source_byte_end": 6440075577,
+            "original_record_sha256": "56bce99a0187c74b9683207993805e4756a955c2b678b311b147cbe42b68ab05",
+            "raw_sha256": "f1fb88cb55fefdc41e87a6ff5cbe99a6e4ca180b5b2f00f36f89efe7545fcdd0"
+          },
+          {
+            "source_record": 1140215,
+            "source_byte_start": 6440070679,
+            "source_byte_end": 6440073130,
+            "original_record_sha256": "3407b7bd6e3ef7c9351c41df1aca42f253ba5562233b4a0e574b2ca5ab552bae",
+            "raw_sha256": "09e9365ea7174fbecffa2461694c0b3da291c14bfef265fd973c29bd4c88727a"
+          },
+          {
+            "source_record": 1140213,
+            "source_byte_start": 6440065775,
+            "source_byte_end": 6440068226,
+            "original_record_sha256": "d0ba88314151847197627de3afb5e35c0a53c360e17cc614dd6ffdb8139da669",
+            "raw_sha256": "f08fcfbdb8d35de0d644b9ecb1e19405ad8ea727ec2de4817089e2e984761a96"
+          },
+          {
+            "source_record": 1140214,
+            "source_byte_start": 6440068227,
+            "source_byte_end": 6440070678,
+            "original_record_sha256": "e4416e2644a20fee09b3b19f49a884c2ef991929456993a873491b8092270891",
+            "raw_sha256": "6439721aa1db0be6ef096046da407bd5ffec27146ae22313d9f315e64bc09915"
+          },
+          {
+            "source_record": 1140274,
+            "source_byte_start": 6440395213,
+            "source_byte_end": 6440402938,
+            "original_record_sha256": "90cc12ef9b41c706b424baf096560f9d712a2a68f9c9b168a1a0d9312b9a5bef",
+            "raw_sha256": "52b996ff81284fd9a2c068ed9115863ef533a9e2820bc59d569277cdfacb0fbe"
+          },
+          {
+            "source_record": 1140256,
+            "source_byte_start": 6440289178,
+            "source_byte_end": 6440296712,
+            "original_record_sha256": "689ae8a3c911705729f299a5963757b78fef3184ea5b2298a5f9d440c810f2c8",
+            "raw_sha256": "ff7237bda21934254d51f5655dd86341289133aa5c2e319876b890326d37112c"
+          },
+          {
+            "source_record": 1139593,
+            "source_byte_start": 6436721468,
+            "source_byte_end": 6436729044,
+            "original_record_sha256": "6eb3dfef65d1cf36e1cf33fa8f2a2078ccf7337a28bd2c9cf761c09db274eb30",
+            "raw_sha256": "d195bd041d570fce063592f7dae98d66ca73457fdffd05ef7aa8dc89a06f9046"
+          },
+          {
+            "source_record": 1140195,
+            "source_byte_start": 6439951936,
+            "source_byte_end": 6439959471,
+            "original_record_sha256": "3a0742c0a67a9520fcb5f46871eba964c4979c9efa98a027eb74c9ebcf18f9f9",
+            "raw_sha256": "909807cea920aab9c21ee27574289f1d6bf7da6af5c7b44d143c9b49fba9aeed"
+          },
+          {
+            "source_record": 1140087,
+            "source_byte_start": 6439385903,
+            "source_byte_end": 6439393467,
+            "original_record_sha256": "34f7adb893b1fbae71c561b7e69fd8b1a2be574f0b3207347d280aa56ca1d5a6",
+            "raw_sha256": "2816eedecb0a676444b7878a0b2d2df250545b6ea3dfce53ec41987006865ada"
+          }
+        ]
+      },
+      "rounds": [
+        {
+          "windows_indices": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "traffic_indices": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "title": "首次归案：桌面进程并发连接"
+        },
+        {
+          "windows_indices": [
+            6,
+            7
+          ],
+          "traffic_indices": [
+            6,
+            7
+          ],
+          "title": "追加补证：同进程后续 TLS 连接"
+        },
+        {
+          "windows_indices": [
+            8,
+            9
+          ],
+          "traffic_indices": [
+            8,
+            9
+          ],
+          "title": "再次复核：同进程新一批连接"
+        }
+      ],
+      "pairs": [
+        {
+          "windows_index": 1,
+          "traffic_index": 1
+        },
+        {
+          "windows_index": 2,
+          "traffic_index": 2
+        },
+        {
+          "windows_index": 3,
+          "traffic_index": 3
+        },
+        {
+          "windows_index": 4,
+          "traffic_index": 4
+        },
+        {
+          "windows_index": 5,
+          "traffic_index": 5
+        },
+        {
+          "windows_index": 6,
+          "traffic_index": 6
+        },
+        {
+          "windows_index": 7,
+          "traffic_index": 7
+        },
+        {
+          "windows_index": 8,
+          "traffic_index": 8
+        },
+        {
+          "windows_index": 9,
+          "traffic_index": 9
+        }
+      ],
+      "original_event_time": {
+        "start": "2016-08-10T22:09:20.431863Z",
+        "end": "2016-08-10T22:17:39.474283Z",
+        "timezone": "UTC"
+      }
+    }
+  ]
+}

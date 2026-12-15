@@ -1,0 +1,623 @@
+{
+  "component": {
+    "id": "sigma",
+    "name": "SigmaHQ curated rules",
+    "version": "11-rule-subset",
+    "commit": "05d1031f537e830b76da53bae2400c5814c89165",
+    "source_url": "https://github.com/SigmaHQ/sigma/tree/05d1031f537e830b76da53bae2400c5814c89165",
+    "license": "DRL-1.1",
+    "usage": "复用11条检测规则定义，原始YAML未修改；本项目编译为JSON并以有限语法本地匹配，不使用pySigma引擎。",
+    "modifications": [
+      "增加中文显示标题、固定来源URI与源文件hash；选择条件及作者保留。",
+      "自研受限匹配器支持本文子集，不支持任意Sigma规则；缺失字段结果为未知。"
+    ],
+    "limitations": [
+      "规则命中仅说明输入符合检测条件，不证明入侵。",
+      "匹配结果必须显示原作者；规则的误报场景原样保留。"
+    ],
+    "license_source": "https://raw.githubusercontent.com/SigmaHQ/Detection-Rule-License/bcbdc605172d00390572cd774ba395ec9e975dfc/LICENSE.Detection.Rules.md",
+    "license_sha256": "d5f4c36a0528e01cfdd9e4fc60879201d3af49b41c520200643d321fe53da5f9",
+    "files": [
+      {
+        "path": "rules/linux/builtin/sshd/lnx_sshd_susp_ssh.yml",
+        "sha256": "8e0302ef07eabcb04ee3d63ffcedce173270ca20e6b6213c83a3d7db8630ce9e",
+        "modified": false
+      },
+      {
+        "path": "rules/linux/builtin/syslog/lnx_syslog_security_tools_disabling_syslog.yml",
+        "sha256": "98bd182838ebfff1398cbb287557f07cf070926ee5dfaee9a95b053ba915a8bb",
+        "modified": false
+      },
+      {
+        "path": "rules/linux/builtin/cron/lnx_cron_crontab_file_modification.yml",
+        "sha256": "57fae599a26cc85cc62453bdbff9c226cbffc940bf4e66dc2933244abe937f3e",
+        "modified": false
+      },
+      {
+        "path": "rules/linux/builtin/clamav/lnx_clamav_relevant_message.yml",
+        "sha256": "ee7a303e38cd842a556d10aa86cb0985853bc869fae1fc425aa11fee0fa695db",
+        "modified": false
+      },
+      {
+        "path": "rules/linux/builtin/vsftpd/lnx_vsftpd_susp_error_messages.yml",
+        "sha256": "955277148926b4fd458ba9152a2ff52c6b076af9b57b172c191e744a7ca69d96",
+        "modified": false
+      },
+      {
+        "path": "rules/linux/builtin/lnx_privileged_user_creation.yml",
+        "sha256": "d3077e7863686f8da3428c8b3d5ab819648fc0dbeead29ac1792ab138a28f967",
+        "modified": false
+      },
+      {
+        "path": "rules/windows/builtin/security/win_security_audit_log_cleared.yml",
+        "sha256": "ac270c491cfcd9f5ed3b69f3d7cd73b7e87166d761ca0b5ded4238e5117476b9",
+        "modified": false
+      },
+      {
+        "path": "rules/windows/builtin/security/win_security_user_creation.yml",
+        "sha256": "07e4a4b8899f265946a0f17b524526e3350fb64e0a6751975272df84ef96df85",
+        "modified": false
+      },
+      {
+        "path": "rules/windows/builtin/security/account_management/win_security_member_added_security_enabled_global_group.yml",
+        "sha256": "736fb719c542cf616e84ad34ac086aed1288c42a7ef82fae945abb1e5c4908ea",
+        "modified": false
+      },
+      {
+        "path": "rules/windows/builtin/security/win_security_susp_scheduled_task_delete_or_disable.yml",
+        "sha256": "00d85d1f9ce41f74063b9f7b7c91bf4a687e04ed81e80d91f32bfe29729e1599",
+        "modified": false
+      },
+      {
+        "path": "rules/windows/builtin/security/win_security_disable_event_auditing.yml",
+        "sha256": "99ac00be54aede209446f25755eda6b8a754fdf3ac4a0166b39acc881fd6abd6",
+        "modified": false
+      }
+    ]
+  },
+  "rules": [
+    {
+      "title": "Suspicious OpenSSH Daemon Error",
+      "id": "e76b413a-83d0-4b94-8e4c-85db4a5b8bdc",
+      "status": "test",
+      "description": "Detects suspicious SSH / SSHD error messages that indicate a fatal or suspicious error that could be caused by exploiting attempts",
+      "references": [
+        "https://github.com/openssh/openssh-portable/blob/c483a5c0fb8e8b8915fad85c5f6113386a4341ca/ssherr.c",
+        "https://github.com/ossec/ossec-hids/blob/1ecffb1b884607cb12e619f9ab3c04f530801083/etc/rules/sshd_rules.xml"
+      ],
+      "author": "Florian Roth (Nextron Systems)",
+      "date": "2017-06-30",
+      "modified": "2021-11-27",
+      "tags": [
+        "attack.initial-access",
+        "attack.t1190"
+      ],
+      "logsource": {
+        "product": "linux",
+        "service": "sshd"
+      },
+      "detection": {
+        "keywords": [
+          "unexpected internal error",
+          "unknown or unsupported key type",
+          "invalid certificate signing key",
+          "invalid elliptic curve value",
+          "incorrect signature",
+          "error in libcrypto",
+          "unexpected bytes remain after decoding",
+          "fatal: buffer_get_string: bad string",
+          "Local: crc32 compensation attack",
+          "bad client public DH value",
+          "Corrupted MAC on input"
+        ],
+        "condition": "keywords"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "medium",
+      "title_zh": "SSH 服务异常错误",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/linux/builtin/sshd/lnx_sshd_susp_ssh.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "8e0302ef07eabcb04ee3d63ffcedce173270ca20e6b6213c83a3d7db8630ce9e",
+      "upstream_path": "rules/linux/builtin/sshd/lnx_sshd_susp_ssh.yml"
+    },
+    {
+      "title": "Disabling Security Tools - Builtin",
+      "id": "49f5dfc1-f92e-4d34-96fa-feba3f6acf36",
+      "related": [
+        {
+          "id": "e3a8a052-111f-4606-9aee-f28ebeb76776",
+          "type": "derived"
+        }
+      ],
+      "status": "test",
+      "description": "Detects disabling security tools",
+      "references": [
+        "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.004/T1562.004.md"
+      ],
+      "author": "Ömer Günal, Alejandro Ortuno, oscd.community",
+      "date": "2020-06-17",
+      "modified": "2022-11-26",
+      "tags": [
+        "attack.defense-impairment",
+        "attack.t1686"
+      ],
+      "logsource": {
+        "product": "linux",
+        "service": "syslog"
+      },
+      "detection": {
+        "keywords": [
+          "stopping iptables",
+          "stopping ip6tables",
+          "stopping firewalld",
+          "stopping cbdaemon",
+          "stopping falcon-sensor"
+        ],
+        "condition": "keywords"
+      },
+      "falsepositives": [
+        "Legitimate administration activities"
+      ],
+      "level": "medium",
+      "title_zh": "安全服务停止事件",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/linux/builtin/syslog/lnx_syslog_security_tools_disabling_syslog.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "98bd182838ebfff1398cbb287557f07cf070926ee5dfaee9a95b053ba915a8bb",
+      "upstream_path": "rules/linux/builtin/syslog/lnx_syslog_security_tools_disabling_syslog.yml"
+    },
+    {
+      "title": "Modifying Crontab",
+      "id": "af202fd3-7bff-4212-a25a-fb34606cfcbe",
+      "status": "test",
+      "description": "Detects suspicious modification of crontab file.",
+      "references": [
+        "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1053.003/T1053.003.md"
+      ],
+      "author": "Pawel Mazur",
+      "date": "2022-04-16",
+      "tags": [
+        "attack.privilege-escalation",
+        "attack.execution",
+        "attack.persistence",
+        "attack.t1053.003"
+      ],
+      "logsource": {
+        "product": "linux",
+        "service": "cron"
+      },
+      "detection": {
+        "keywords": [
+          "REPLACE"
+        ],
+        "condition": "keywords"
+      },
+      "falsepositives": [
+        "Legitimate modification of crontab"
+      ],
+      "level": "medium",
+      "title_zh": "计划任务表修改事件",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/linux/builtin/cron/lnx_cron_crontab_file_modification.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "57fae599a26cc85cc62453bdbff9c226cbffc940bf4e66dc2933244abe937f3e",
+      "upstream_path": "rules/linux/builtin/cron/lnx_cron_crontab_file_modification.yml"
+    },
+    {
+      "title": "Relevant ClamAV Message",
+      "id": "36aa86ca-fd9d-4456-814e-d3b1b8e1e0bb",
+      "status": "stable",
+      "description": "Detects relevant ClamAV messages",
+      "references": [
+        "https://github.com/ossec/ossec-hids/blob/1ecffb1b884607cb12e619f9ab3c04f530801083/etc/rules/clam_av_rules.xml"
+      ],
+      "author": "Florian Roth (Nextron Systems)",
+      "date": "2017-03-01",
+      "tags": [
+        "attack.resource-development",
+        "attack.t1588.001"
+      ],
+      "logsource": {
+        "product": "linux",
+        "service": "clamav"
+      },
+      "detection": {
+        "keywords": [
+          "Trojan*FOUND",
+          "VirTool*FOUND",
+          "Webshell*FOUND",
+          "Rootkit*FOUND",
+          "Htran*FOUND"
+        ],
+        "condition": "keywords"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "high",
+      "title_zh": "ClamAV 检测消息",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/linux/builtin/clamav/lnx_clamav_relevant_message.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "ee7a303e38cd842a556d10aa86cb0985853bc869fae1fc425aa11fee0fa695db",
+      "upstream_path": "rules/linux/builtin/clamav/lnx_clamav_relevant_message.yml"
+    },
+    {
+      "title": "Suspicious VSFTPD Error Messages",
+      "id": "377f33a1-4b36-4ee1-acee-1dbe4b43cfbe",
+      "status": "test",
+      "description": "Detects suspicious VSFTPD error messages that indicate a fatal or suspicious error that could be caused by exploiting attempts",
+      "references": [
+        "https://github.com/dagwieers/vsftpd/"
+      ],
+      "author": "Florian Roth (Nextron Systems)",
+      "date": "2017-07-05",
+      "modified": "2021-11-27",
+      "tags": [
+        "attack.initial-access",
+        "attack.t1190"
+      ],
+      "logsource": {
+        "product": "linux",
+        "service": "vsftpd"
+      },
+      "detection": {
+        "keywords": [
+          "Connection refused: too many sessions for this address.",
+          "Connection refused: tcp_wrappers denial.",
+          "Bad HTTP verb.",
+          "port and pasv both active",
+          "pasv and port both active",
+          "Transfer done (but failed to open directory).",
+          "Could not set file modification time.",
+          "bug: pid active in ptrace_sandbox_free",
+          "PTRACE_SETOPTIONS failure",
+          "weird status:",
+          "couldn't handle sandbox event",
+          "syscall * out of bounds",
+          "syscall not permitted:",
+          "syscall validate failed:",
+          "Input line too long.",
+          "poor buffer accounting in str_netfd_alloc",
+          "vsf_sysutil_read_loop"
+        ],
+        "condition": "keywords"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "medium",
+      "title_zh": "FTP 服务异常错误",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/linux/builtin/vsftpd/lnx_vsftpd_susp_error_messages.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "955277148926b4fd458ba9152a2ff52c6b076af9b57b172c191e744a7ca69d96",
+      "upstream_path": "rules/linux/builtin/vsftpd/lnx_vsftpd_susp_error_messages.yml"
+    },
+    {
+      "title": "Privileged User Has Been Created",
+      "id": "0ac15ec3-d24f-4246-aa2a-3077bb1cf90e",
+      "status": "test",
+      "description": "Detects the addition of a new user to a privileged group such as \"root\" or \"sudo\"",
+      "references": [
+        "https://digital.nhs.uk/cyber-alerts/2018/cc-2825",
+        "https://linux.die.net/man/8/useradd",
+        "https://github.com/redcanaryco/atomic-red-team/blob/25acadc0b43a07125a8a5b599b28bbc1a91ffb06/atomics/T1136.001/T1136.001.md#atomic-test-5---create-a-new-user-in-linux-with-root-uid-and-gid"
+      ],
+      "author": "Pawel Mazur",
+      "date": "2022-12-21",
+      "modified": "2025-01-21",
+      "tags": [
+        "attack.privilege-escalation",
+        "attack.persistence",
+        "attack.t1136.001",
+        "attack.t1098"
+      ],
+      "logsource": {
+        "product": "linux",
+        "definition": "/var/log/secure on REHL systems or /var/log/auth.log on debian like Systems needs to be collected in order for this detection to work"
+      },
+      "detection": {
+        "selection_new_user": [
+          "new user"
+        ],
+        "selection_uids_gids": [
+          "GID=0,",
+          "UID=0,",
+          "GID=10,",
+          "GID=27,"
+        ],
+        "condition": "all of selection_*"
+      },
+      "falsepositives": [
+        "Administrative activity"
+      ],
+      "level": "high",
+      "title_zh": "高权限用户创建事件",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/linux/builtin/lnx_privileged_user_creation.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "d3077e7863686f8da3428c8b3d5ab819648fc0dbeead29ac1792ab138a28f967",
+      "upstream_path": "rules/linux/builtin/lnx_privileged_user_creation.yml"
+    },
+    {
+      "title": "Security Eventlog Cleared",
+      "id": "d99b79d2-0a6f-4f46-ad8b-260b6e17f982",
+      "related": [
+        {
+          "id": "f2f01843-e7b8-4f95-a35a-d23584476423",
+          "type": "obsolete"
+        },
+        {
+          "id": "a122ac13-daf8-4175-83a2-72c387be339d",
+          "type": "obsolete"
+        }
+      ],
+      "status": "test",
+      "description": "One of the Windows Eventlogs has been cleared. e.g. caused by \"wevtutil cl\" command execution",
+      "references": [
+        "https://twitter.com/deviouspolack/status/832535435960209408",
+        "https://www.hybrid-analysis.com/sample/027cc450ef5f8c5f653329641ec1fed91f694e0d229928963b30f6b0d7d3a745?environmentId=100",
+        "https://github.com/Azure/Azure-Sentinel/blob/f99542b94afe0ad2f19a82cc08262e7ac8e1428e/Detections/SecurityEvent/SecurityEventLogCleared.yaml"
+      ],
+      "author": "Florian Roth (Nextron Systems)",
+      "date": "2017-01-10",
+      "modified": "2022-02-24",
+      "tags": [
+        "attack.defense-impairment",
+        "attack.t1685.005",
+        "car.2016-04-002"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "detection": {
+        "selection_517": {
+          "EventID": 517,
+          "Provider_Name": "Security"
+        },
+        "selection_1102": {
+          "EventID": 1102,
+          "Provider_Name": "Microsoft-Windows-Eventlog"
+        },
+        "condition": "1 of selection_*"
+      },
+      "falsepositives": [
+        "Rollout of log collection agents (the setup routine often includes a reset of the local Eventlog)",
+        "System provisioning (system reset before the golden image creation)"
+      ],
+      "level": "high",
+      "title_zh": "Windows 安全日志清空事件",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/builtin/security/win_security_audit_log_cleared.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "ac270c491cfcd9f5ed3b69f3d7cd73b7e87166d761ca0b5ded4238e5117476b9",
+      "upstream_path": "rules/windows/builtin/security/win_security_audit_log_cleared.yml"
+    },
+    {
+      "title": "Local User Creation",
+      "id": "66b6be3d-55d0-4f47-9855-d69df21740ea",
+      "status": "test",
+      "description": "Detects local user creation on Windows servers, which shouldn't happen in an Active Directory environment. Apply this Sigma Use Case on your Windows server logs and not on your DC logs.\n",
+      "references": [
+        "https://patrick-bareiss.com/detecting-local-user-creation-in-ad-with-sigma/"
+      ],
+      "author": "Patrick Bareiss",
+      "date": "2019-04-18",
+      "modified": "2021-01-17",
+      "tags": [
+        "attack.persistence",
+        "attack.t1136.001"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "detection": {
+        "selection": {
+          "EventID": 4720
+        },
+        "condition": "selection"
+      },
+      "falsepositives": [
+        "Domain Controller Logs",
+        "Local accounts managed by privileged account management tools"
+      ],
+      "level": "low",
+      "title_zh": "Windows 用户创建事件",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/builtin/security/win_security_user_creation.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "07e4a4b8899f265946a0f17b524526e3350fb64e0a6751975272df84ef96df85",
+      "upstream_path": "rules/windows/builtin/security/win_security_user_creation.yml"
+    },
+    {
+      "title": "A Member Was Added to a Security-Enabled Global Group",
+      "id": "c43c26be-2e87-46c7-8661-284588c5a53e",
+      "related": [
+        {
+          "id": "9cf01b6c-e723-4841-a868-6d7f8245ca6e",
+          "type": "obsolete"
+        }
+      ],
+      "status": "stable",
+      "description": "Detects activity when a member is added to a security-enabled global group",
+      "references": [
+        "https://www.cisecurity.org/controls/cis-controls-list/",
+        "https://www.pcisecuritystandards.org/documents/PCI_DSS_v3-2-1.pdf",
+        "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04162018.pdf",
+        "https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventID=4728",
+        "https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventID=632"
+      ],
+      "author": "Alexandr Yampolskyi, SOC Prime",
+      "date": "2023-04-26",
+      "tags": [
+        "attack.privilege-escalation",
+        "attack.persistence",
+        "attack.t1098"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "detection": {
+        "selection": {
+          "EventID": [
+            4728,
+            632
+          ]
+        },
+        "condition": "selection"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "low",
+      "title_zh": "安全全局组成员增加",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/builtin/security/account_management/win_security_member_added_security_enabled_global_group.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "736fb719c542cf616e84ad34ac086aed1288c42a7ef82fae945abb1e5c4908ea",
+      "upstream_path": "rules/windows/builtin/security/account_management/win_security_member_added_security_enabled_global_group.yml"
+    },
+    {
+      "title": "Important Scheduled Task Deleted/Disabled",
+      "id": "7595ba94-cf3b-4471-aa03-4f6baa9e5fad",
+      "related": [
+        {
+          "id": "dbc1f800-0fe0-4bc0-9c66-292c2abe3f78",
+          "type": "similar"
+        },
+        {
+          "id": "9ac94dc8-9042-493c-ba45-3b5e7c86b980",
+          "type": "similar"
+        },
+        {
+          "id": "9e3cb244-bdb8-4632-8c90-6079c8f4f16d",
+          "type": "similar"
+        }
+      ],
+      "status": "test",
+      "description": "Detects when adversaries stop services or processes by deleting or disabling their respective scheduled tasks in order to conduct data destructive activities",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4699",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4701"
+      ],
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "date": "2022-12-05",
+      "modified": "2023-03-13",
+      "tags": [
+        "attack.execution",
+        "attack.privilege-escalation",
+        "attack.persistence",
+        "attack.t1053.005"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security",
+        "definition": "The Advanced Audit Policy setting Object Access > Audit Other Object Access Events has to be configured to allow this detection. We also recommend extracting the Command field from the embedded XML in the event data."
+      },
+      "detection": {
+        "selection": {
+          "EventID": [
+            4699,
+            4701
+          ],
+          "TaskName|contains": [
+            "\\Windows\\SystemRestore\\SR",
+            "\\Windows\\Windows Defender\\",
+            "\\Windows\\BitLocker",
+            "\\Windows\\WindowsBackup\\",
+            "\\Windows\\WindowsUpdate\\",
+            "\\Windows\\UpdateOrchestrator\\Schedule",
+            "\\Windows\\ExploitGuard"
+          ]
+        },
+        "filter_main_defender_update": {
+          "EventID": 4699,
+          "SubjectUserName|endswith": "$",
+          "TaskName|contains": "\\Windows\\Windows Defender\\"
+        },
+        "condition": "selection and not 1 of filter_main_*"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "high",
+      "regression_tests_path": "regression_data/rules/windows/builtin/security/win_security_susp_scheduled_task_delete_or_disable/info.yml",
+      "simulation": [
+        {
+          "type": "atomic-red-team",
+          "name": "Windows - Disable the SR scheduled task",
+          "technique": "T1490",
+          "atomic_guid": "1c68c68d-83a4-4981-974e-8993055fa034"
+        }
+      ],
+      "title_zh": "重要计划任务删除或禁用",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/builtin/security/win_security_susp_scheduled_task_delete_or_disable.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "00d85d1f9ce41f74063b9f7b7c91bf4a687e04ed81e80d91f32bfe29729e1599",
+      "upstream_path": "rules/windows/builtin/security/win_security_susp_scheduled_task_delete_or_disable.yml"
+    },
+    {
+      "title": "Windows Event Auditing Disabled",
+      "id": "69aeb277-f15f-4d2d-b32a-55e883609563",
+      "related": [
+        {
+          "id": "ab4561b1-6c7e-48a7-ad08-087cfb9ce8f1",
+          "type": "derived"
+        }
+      ],
+      "status": "test",
+      "description": "Detects scenarios where system auditing (i.e.: Windows event log auditing) is disabled.\nThis may be used in a scenario where an entity would want to bypass local logging to evade detection when Windows event logging is enabled and reviewed.\nAlso, it is recommended to turn off \"Local Group Policy Object Processing\" via GPO, which will make sure that Active Directory GPOs take precedence over local/edited computer policies via something such as \"gpedit.msc\".\nPlease note, that disabling \"Local Group Policy Object Processing\" may cause an issue in scenarios of one off specific GPO modifications - however, it is recommended to perform these modifications in Active Directory anyways.\n",
+      "references": [
+        "https://docs.google.com/presentation/d/1dkrldTTlN3La-OjWtkWJBb4hVk6vfsSMBFBERs6R8zA/edit"
+      ],
+      "author": "@neu5ron, Nasreddine Bencherchali (Nextron Systems)",
+      "date": "2017-11-19",
+      "modified": "2023-11-15",
+      "tags": [
+        "attack.defense-impairment",
+        "attack.t1685.001"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security",
+        "definition": "dfd8c0f4-e6ad-4e07-b91b-f2fca0ddef64"
+      },
+      "detection": {
+        "selection": {
+          "EventID": 4719,
+          "AuditPolicyChanges|contains": [
+            "%%8448",
+            "%%8450"
+          ]
+        },
+        "filter_main_guid": {
+          "SubcategoryGuid": [
+            "{0CCE9210-69AE-11D9-BED3-505054503030}",
+            "{0CCE9211-69AE-11D9-BED3-505054503030}",
+            "{0CCE9212-69AE-11D9-BED3-505054503030}",
+            "{0CCE9215-69AE-11D9-BED3-505054503030}",
+            "{0CCE9217-69AE-11D9-BED3-505054503030}",
+            "{0CCE921B-69AE-11D9-BED3-505054503030}",
+            "{0CCE922B-69AE-11D9-BED3-505054503030}",
+            "{0CCE922F-69AE-11D9-BED3-505054503030}",
+            "{0CCE9230-69AE-11D9-BED3-505054503030}",
+            "{0CCE9235-69AE-11D9-BED3-505054503030}",
+            "{0CCE9236-69AE-11D9-BED3-505054503030}",
+            "{0CCE9237-69AE-11D9-BED3-505054503030}",
+            "{0CCE923F-69AE-11D9-BED3-505054503030}",
+            "{0CCE9240-69AE-11D9-BED3-505054503030}",
+            "{0CCE9242-69AE-11D9-BED3-505054503030}"
+          ]
+        },
+        "condition": "selection and not 1 of filter_main_*"
+      },
+      "falsepositives": [
+        "Unknown"
+      ],
+      "level": "low",
+      "title_zh": "Windows 审计策略关闭",
+      "source_url": "https://github.com/SigmaHQ/sigma/blob/05d1031f537e830b76da53bae2400c5814c89165/rules/windows/builtin/security/win_security_disable_event_auditing.yml",
+      "license": "DRL-1.1",
+      "source_sha256": "99ac00be54aede209446f25755eda6b8a754fdf3ac4a0166b39acc881fd6abd6",
+      "upstream_path": "rules/windows/builtin/security/win_security_disable_event_auditing.yml"
+    }
+  ]
+}

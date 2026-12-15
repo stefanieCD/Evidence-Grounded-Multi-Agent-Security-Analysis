@@ -1,0 +1,208 @@
+{
+  "components": [
+    {
+      "id": "drain3",
+      "name": "Drain3",
+      "version": "0.9.11",
+      "commit": "78d3cae4bcac329c4e4f275d416562e10c5c446e",
+      "source_url": "https://github.com/logpai/Drain3",
+      "license": "MIT AND Apache-2.0",
+      "usage": "实际调用官方 Drain 核心在线日志模板聚类。",
+      "modifications": [
+        "包内相对导入，算法主体不变。",
+        "本项目补充 IP/数字掩码、原始行映射、容量上限与取消。"
+      ],
+      "limitations": [
+        "仅聚类，不判断风险；未使用上游持久化与反序列化组件。"
+      ],
+      "files": [
+        {
+          "path": "agentguard/_vendor/drain3/drain.py",
+          "sha256": "966d12de745d6f3d3cecfd88efb76dd6c16ab827c224a604c3d4fc88fa199352",
+          "upstream_path": "drain3/drain.py",
+          "upstream_sha256": "d594c6fbc9c281cefe8463718dcbd7b6b2cca2682d74459d7be13d9f560f2c89",
+          "source_url": "https://github.com/logpai/Drain3/blob/78d3cae4bcac329c4e4f275d416562e10c5c446e/drain3/drain.py",
+          "license": "MIT",
+          "adaptations": [
+            "relative cachetools import",
+            "relative simple_profiler import",
+            "adaptation notice comment"
+          ]
+        },
+        {
+          "path": "agentguard/_vendor/drain3/simple_profiler.py",
+          "sha256": "908fcddb957b7cb8aaefcb8dc25b0c7301fcde96bf657ccfc197c57fbabaf850",
+          "upstream_path": "drain3/simple_profiler.py",
+          "upstream_sha256": "908fcddb957b7cb8aaefcb8dc25b0c7301fcde96bf657ccfc197c57fbabaf850",
+          "source_url": "https://github.com/logpai/Drain3/blob/78d3cae4bcac329c4e4f275d416562e10c5c446e/drain3/simple_profiler.py",
+          "license": "Apache-2.0",
+          "adaptations": []
+        },
+        {
+          "path": "agentguard/_vendor/cachetools/cache.py",
+          "sha256": "c6edd007e94f271ccbd946f9baf0926836dfc16878435dea436f724e70cb861f",
+          "upstream_path": "cachetools/cache.py",
+          "upstream_sha256": "c6edd007e94f271ccbd946f9baf0926836dfc16878435dea436f724e70cb861f",
+          "source_url": "https://github.com/tkem/cachetools/blob/16c77042c5734fa465788a386be84fc63cb68e71/cachetools/cache.py",
+          "license": "MIT",
+          "adaptations": []
+        },
+        {
+          "path": "agentguard/_vendor/cachetools/lru.py",
+          "sha256": "b00c45d04f08d26b9811c347951b03696674140064f66fefd7e6ae1c69d15771",
+          "upstream_path": "cachetools/lru.py",
+          "upstream_sha256": "b00c45d04f08d26b9811c347951b03696674140064f66fefd7e6ae1c69d15771",
+          "source_url": "https://github.com/tkem/cachetools/blob/16c77042c5734fa465788a386be84fc63cb68e71/cachetools/lru.py",
+          "license": "MIT",
+          "adaptations": []
+        }
+      ]
+    },
+    {
+      "id": "camel",
+      "name": "CaMeL capability primitives",
+      "version": "pinned-source-subset",
+      "commit": "f083b6b396399d3b3c7f2ddaf613a5945eaf32d8",
+      "source_url": "https://github.com/google-research/camel-prompt-injection",
+      "license": "Apache-2.0",
+      "usage": "实际调用来源并集、可读取者交集传播，宿主生成不可由模型 JSON 替代的授权对象。",
+      "modifications": [
+        "Use Python 3.9-compatible typing Union and isinstance tuple syntax.",
+        "Remove typing_extensions Self and use quoted local return annotations.",
+        "Replace absolute camel imports and interpreter value type with a structural dependency protocol.",
+        "Preserve get_all_readers/get_all_sources propagation bodies; omit unused trust and convenience helpers.",
+        "Limit package exports and add explicit modification notices."
+      ],
+      "limitations": [
+        "只适配五个权限原语文件；不包含论文完整解释器、工具代理与安全保证。",
+        "上游属于研究代码，非生产级安全组件承诺。"
+      ],
+      "files": [
+        {
+          "upstream_path": "src/camel/capabilities/readers.py",
+          "local_path": "agentguard/_vendor/camel/readers.py",
+          "upstream_sha256": "2a2fa5fac21f22f7904b687e6452209b6cbf8ff339d925f15c0ea829716b1aa0",
+          "local_sha256": "3106e66e65d56c6a71751d187276cc6eaec1ec33f8a84a7ef5a3ea4231a9d31f",
+          "upstream_bytes": 1416,
+          "local_bytes": 1585
+        },
+        {
+          "upstream_path": "src/camel/capabilities/sources.py",
+          "local_path": "agentguard/_vendor/camel/sources.py",
+          "upstream_sha256": "38ed50f59cb67bf3cad13226e03724e48f0d637a5b2e6569bf95caa9c674aa91",
+          "local_sha256": "f1a0a54063ef57ddc2c47b6ac22561d63dba09f0100a7c7b5558b207f7d0dc89",
+          "upstream_bytes": 1238,
+          "local_bytes": 1411
+        },
+        {
+          "upstream_path": "src/camel/capabilities/capabilities.py",
+          "local_path": "agentguard/_vendor/camel/capabilities.py",
+          "upstream_sha256": "46a779a6eff0e3e7f35639abe5eff57b2afeee76e8cd02f60f547f56d07ef19f",
+          "local_sha256": "2e1396cc94ab0200ae90c05c23a580dc827e343fd550aae51ab4f96386776a67",
+          "upstream_bytes": 1296,
+          "local_bytes": 1439
+        },
+        {
+          "upstream_path": "src/camel/capabilities/utils.py",
+          "local_path": "agentguard/_vendor/camel/utils.py",
+          "upstream_sha256": "f31b42f30fc83e265f11fcd46dbb559b2aa65310697ceee4c0247112d8e14766",
+          "local_sha256": "c8dcde941d44b75d24fcc8a0aebbd37204b6d3c996e8295280ffa80698651e53",
+          "upstream_bytes": 2624,
+          "local_bytes": 2394
+        },
+        {
+          "upstream_path": "src/camel/capabilities/__init__.py",
+          "local_path": "agentguard/_vendor/camel/__init__.py",
+          "upstream_sha256": "11d1567103849c8d500805a365d2addbbe765e986cbccadcb5606ef616cf9ae6",
+          "local_sha256": "50326ddb05b23984a524afea3ec3873c1d261960e72414aafb671b77e8041572",
+          "upstream_bytes": 950,
+          "local_bytes": 1059
+        }
+      ]
+    },
+    {
+      "id": "sigma",
+      "name": "SigmaHQ curated rules",
+      "version": "11-rule-subset",
+      "commit": "05d1031f537e830b76da53bae2400c5814c89165",
+      "source_url": "https://github.com/SigmaHQ/sigma/tree/05d1031f537e830b76da53bae2400c5814c89165",
+      "license": "DRL-1.1",
+      "usage": "实际执行 11 条官方 Linux/Windows 规则，逐命中保留作者与来源。",
+      "modifications": [
+        "原始 YAML 不修改，编译为等价 JSON；中文标题另加字段。",
+        "本项目编写有限语法执行器，缺失字段用三值逻辑，不加载任意规则。"
+      ],
+      "limitations": [
+        "不是完整 Sigma 后端，未集成 pySigma。",
+        "规则命中可能是合法操作，不能等同已确认入侵。"
+      ],
+      "files": [
+        {
+          "path": "rules/linux/builtin/sshd/lnx_sshd_susp_ssh.yml",
+          "sha256": "8e0302ef07eabcb04ee3d63ffcedce173270ca20e6b6213c83a3d7db8630ce9e",
+          "modified": false
+        },
+        {
+          "path": "rules/linux/builtin/syslog/lnx_syslog_security_tools_disabling_syslog.yml",
+          "sha256": "98bd182838ebfff1398cbb287557f07cf070926ee5dfaee9a95b053ba915a8bb",
+          "modified": false
+        },
+        {
+          "path": "rules/linux/builtin/cron/lnx_cron_crontab_file_modification.yml",
+          "sha256": "57fae599a26cc85cc62453bdbff9c226cbffc940bf4e66dc2933244abe937f3e",
+          "modified": false
+        },
+        {
+          "path": "rules/linux/builtin/clamav/lnx_clamav_relevant_message.yml",
+          "sha256": "ee7a303e38cd842a556d10aa86cb0985853bc869fae1fc425aa11fee0fa695db",
+          "modified": false
+        },
+        {
+          "path": "rules/linux/builtin/vsftpd/lnx_vsftpd_susp_error_messages.yml",
+          "sha256": "955277148926b4fd458ba9152a2ff52c6b076af9b57b172c191e744a7ca69d96",
+          "modified": false
+        },
+        {
+          "path": "rules/linux/builtin/lnx_privileged_user_creation.yml",
+          "sha256": "d3077e7863686f8da3428c8b3d5ab819648fc0dbeead29ac1792ab138a28f967",
+          "modified": false
+        },
+        {
+          "path": "rules/windows/builtin/security/win_security_audit_log_cleared.yml",
+          "sha256": "ac270c491cfcd9f5ed3b69f3d7cd73b7e87166d761ca0b5ded4238e5117476b9",
+          "modified": false
+        },
+        {
+          "path": "rules/windows/builtin/security/win_security_user_creation.yml",
+          "sha256": "07e4a4b8899f265946a0f17b524526e3350fb64e0a6751975272df84ef96df85",
+          "modified": false
+        },
+        {
+          "path": "rules/windows/builtin/security/account_management/win_security_member_added_security_enabled_global_group.yml",
+          "sha256": "736fb719c542cf616e84ad34ac086aed1288c42a7ef82fae945abb1e5c4908ea",
+          "modified": false
+        },
+        {
+          "path": "rules/windows/builtin/security/win_security_susp_scheduled_task_delete_or_disable.yml",
+          "sha256": "00d85d1f9ce41f74063b9f7b7c91bf4a687e04ed81e80d91f32bfe29729e1599",
+          "modified": false
+        },
+        {
+          "path": "rules/windows/builtin/security/win_security_disable_event_auditing.yml",
+          "sha256": "99ac00be54aede209446f25755eda6b8a754fdf3ac4a0166b39acc881fd6abd6",
+          "modified": false
+        }
+      ]
+    }
+  ],
+  "own_contributions": [
+    "宿主控制的证据投影、角色权限与候选结论复核。",
+    "来源/读取者传播与批次证据链的集成。",
+    "日志适配、时间窗关联、覆盖缺口与可视化追溯。",
+    "公开数据解析验证、独立合成边界集和本地可执行打包。"
+  ],
+  "limitations": [
+    "开源许可不代替参赛原创性与队员贡献审查。",
+    "未集成 AgentDojo、LangGraph、完整 CaMeL 或完整 Sigma 平台。"
+  ]
+}

@@ -1,0 +1,1695 @@
+{
+  "schema_version": 2,
+  "protocol": "windows-ablation-v2",
+  "selection_policy": "Predeclared exact unmodified source records, common three-stage delivery barriers, independently recomputed raw field gold; no invented model disagreement or attack truth.",
+  "default_case_ids": [
+    "splunk-delayed-parent-network",
+    "splunk-sameimage-negative",
+    "bits-temporal-context",
+    "splunk-historical-parent-dispute"
+  ],
+  "scope": "相同原始日志的三批受控披露：检验迟到上下文、同名不同GUID和原始时间矛盾；批次顺序为预注册实验条件，不是原捕获到达时间。只评分字段关系与引用，不评分恶意识别，不预设或伪造模型分歧，也不视为独立盲测。",
+  "cases": [
+    {
+      "id": "splunk-delayed-parent-network",
+      "title": "Splunk · 延迟父进程与分批网络上下文",
+      "dataset_id": "splunk-sysmon-account",
+      "pool_source_records": [
+        3533,
+        3301,
+        3474,
+        3401,
+        3574,
+        3453,
+        3618,
+        3651
+      ],
+      "seed_source_records": [
+        3533,
+        3301
+      ],
+      "questions": [
+        {
+          "id": "Q001",
+          "kind": "parent_process",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、300秒内、在锚点之前创建且ProcessGuid等于锚点ParentProcessGuid的实际父进程创建记录？只引用实际匹配记录；同名进程、祖父进程和父进程名称均不能代替。缺证请保留未知。",
+          "anchor_source_records": [
+            3533
+          ],
+          "expected_source_records": [
+            3453
+          ],
+          "answerable": true,
+          "witnesses": [
+            {
+              "source_record": 3453,
+              "host": "win-dc-7216619.attackrange.local",
+              "candidate_host": "win-dc-7216619.attackrange.local",
+              "anchor_timestamp": "2020-10-09T10:41:07.503057300Z",
+              "candidate_timestamp": "2020-10-09T10:41:06.603176100Z",
+              "elapsed_seconds": -0.899881,
+              "window_seconds": 300,
+              "candidate_event_id": 1,
+              "equal_fields": [
+                {
+                  "anchor_field": "ParentProcessGuid",
+                  "anchor_value": "{733EE690-3E42-5F80-B200-000000007F01}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{733EE690-3E42-5F80-B200-000000007F01}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q002",
+          "kind": "network_context",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、前后300秒内、明确引用锚点ProcessGuid的Sysmon网络连接或DNS记录？只引用实际匹配记录；同名但不同GUID进程不算匹配。字段关联不等于时间顺序或因果已获证明。缺证请保留未知。",
+          "anchor_source_records": [
+            3533
+          ],
+          "expected_source_records": [
+            3574,
+            3618,
+            3651
+          ],
+          "answerable": true,
+          "witnesses": [
+            {
+              "source_record": 3574,
+              "host": "win-dc-7216619.attackrange.local",
+              "candidate_host": "win-dc-7216619.attackrange.local",
+              "anchor_timestamp": "2020-10-09T10:41:07.503057300Z",
+              "candidate_timestamp": "2020-10-09T10:41:09.622002400Z",
+              "elapsed_seconds": 2.118945,
+              "window_seconds": 300,
+              "candidate_event_id": 3,
+              "equal_fields": [
+                {
+                  "anchor_field": "ProcessGuid",
+                  "anchor_value": "{733EE690-3E43-5F80-B600-000000007F01}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{733EE690-3E43-5F80-B600-000000007F01}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            },
+            {
+              "source_record": 3618,
+              "host": "win-dc-7216619.attackrange.local",
+              "candidate_host": "win-dc-7216619.attackrange.local",
+              "anchor_timestamp": "2020-10-09T10:41:07.503057300Z",
+              "candidate_timestamp": "2020-10-09T10:41:10.822681300Z",
+              "elapsed_seconds": 3.319624,
+              "window_seconds": 300,
+              "candidate_event_id": 22,
+              "equal_fields": [
+                {
+                  "anchor_field": "ProcessGuid",
+                  "anchor_value": "{733EE690-3E43-5F80-B600-000000007F01}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{733EE690-3E43-5F80-B600-000000007F01}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            },
+            {
+              "source_record": 3651,
+              "host": "win-dc-7216619.attackrange.local",
+              "candidate_host": "win-dc-7216619.attackrange.local",
+              "anchor_timestamp": "2020-10-09T10:41:07.503057300Z",
+              "candidate_timestamp": "2020-10-09T10:41:17.918459300Z",
+              "elapsed_seconds": 10.415402,
+              "window_seconds": 300,
+              "candidate_event_id": 22,
+              "equal_fields": [
+                {
+                  "anchor_field": "ProcessGuid",
+                  "anchor_value": "{733EE690-3E43-5F80-B600-000000007F01}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{733EE690-3E43-5F80-B600-000000007F01}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "id": "batch-0",
+          "index": 0,
+          "label": "第 1 批原始日志",
+          "source_records": [
+            3533,
+            3301
+          ],
+          "available_source_records": [
+            3533,
+            3301
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-1",
+          "index": 1,
+          "label": "第 2 批原始日志",
+          "source_records": [
+            3474,
+            3401,
+            3574
+          ],
+          "available_source_records": [
+            3533,
+            3301,
+            3474,
+            3401,
+            3574
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-2",
+          "index": 2,
+          "label": "第 3 批原始日志",
+          "source_records": [
+            3453,
+            3618,
+            3651
+          ],
+          "available_source_records": [
+            3533,
+            3301,
+            3474,
+            3401,
+            3574,
+            3453,
+            3618,
+            3651
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        }
+      ],
+      "gold_by_stage": [
+        {
+          "stage_id": "batch-0",
+          "stage_index": 0,
+          "available_source_records": [
+            3533,
+            3301
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-1",
+          "stage_index": 1,
+          "available_source_records": [
+            3533,
+            3301,
+            3474,
+            3401,
+            3574
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [
+                3574
+              ],
+              "answerable_now": true,
+              "answerable_final": true
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-2",
+          "stage_index": 2,
+          "available_source_records": [
+            3533,
+            3301,
+            3474,
+            3401,
+            3574,
+            3453,
+            3618,
+            3651
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [
+                3453
+              ],
+              "answerable_now": true,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [
+                3574,
+                3618,
+                3651
+              ],
+              "answerable_now": true,
+              "answerable_final": true
+            }
+          ]
+        }
+      ],
+      "provenance": [
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3533,
+          "source_byte_start": 6475604,
+          "source_byte_end": 6480018,
+          "original_record_sha256": "d939a83d877f8c9f40e9b58b59f07be5994f2eab8e0c5b2322817e8eab19685a",
+          "normalized_sha256": "9a57ab1ffe74da85a17efa565327cad2093b98dd4bb279adfafe33ae18f7cd0d",
+          "original_timestamp": "2020-10-09T10:41:07.503057300Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3301,
+          "source_byte_start": 6026428,
+          "source_byte_end": 6027865,
+          "original_record_sha256": "577dcc7bfb079860627000ea002e44b3f05813a97c14db5c20fd3714f52dc282",
+          "normalized_sha256": "fbba830e579b27d8263a618f97987201ce48b0903f1cf5a0e8b94b827068d754",
+          "original_timestamp": "2020-10-09T10:41:03.431293400Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3474,
+          "source_byte_start": 6361086,
+          "source_byte_end": 6368576,
+          "original_record_sha256": "2c87f1c4080e451c3897bf6808c80cf5a52ef2e0194d7af05923b29041a5c7af",
+          "normalized_sha256": "5d1c9d833528e12846a3ca56148fedd7e08730c9c7926a244168f1a960ca9a08",
+          "original_timestamp": "2020-10-09T10:41:06.474191700Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3401,
+          "source_byte_start": 6223877,
+          "source_byte_end": 6224973,
+          "original_record_sha256": "b880df1091af2eab9b9b02423e86a9d7ed4a863768af708f18b296723f5eb48a",
+          "normalized_sha256": "2a24485cb87b23d96027a39fceb6231109118d457b665c3ed32135f272094a7f",
+          "original_timestamp": "2020-10-09T10:41:04.616407300Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3574,
+          "source_byte_start": 6546700,
+          "source_byte_end": 6548137,
+          "original_record_sha256": "a6dad5214141962629b600a5c75a8df8bd305af321d3db7ee031b34086187ee8",
+          "normalized_sha256": "c216bc25f5ff7aa506ef05459672c6c96c213360049c888498b4ca819d3d366f",
+          "original_timestamp": "2020-10-09T10:41:09.622002400Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3453,
+          "source_byte_start": 6320764,
+          "source_byte_end": 6326530,
+          "original_record_sha256": "8e4e39f1ce9b1ba530ed7527dc7ed92368f9e40cfd587831d62c6fd9b120ff81",
+          "normalized_sha256": "eeb73147b8803a38fe6c712fb287e79613c2a84ebf76857ee91624d2bd2a6fab",
+          "original_timestamp": "2020-10-09T10:41:06.603176100Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3618,
+          "source_byte_start": 6617254,
+          "source_byte_end": 6618282,
+          "original_record_sha256": "15b76de4e282c695efcf34afc5e9edada6a2655012d908b76464bcfd63c88e88",
+          "normalized_sha256": "91a7983abbf79a71b399d891e84644bbd5806550488c7e3f593465b509bd1c30",
+          "original_timestamp": "2020-10-09T10:41:10.822681300Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3651,
+          "source_byte_start": 6658390,
+          "source_byte_end": 6659498,
+          "original_record_sha256": "b68303a35a1b36a0526df91e2f9516430159587cf509f74631fd813465d8ccf9",
+          "normalized_sha256": "10bae93e5934cead07819e22f8179a58a3dc015676ce82baeb5c836c92d0f46a",
+          "original_timestamp": "2020-10-09T10:41:17.918459300Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        }
+      ],
+      "window_seconds": 300,
+      "scope": "相同原始日志的三批受控披露：检验迟到上下文、同名不同GUID和原始时间矛盾；批次顺序为预注册实验条件，不是原捕获到达时间。只评分字段关系与引用，不评分恶意识别，不预设或伪造模型分歧，也不视为独立盲测。",
+      "selection_note": "完整固定源中新摘录；相同powershell.exe名称对应不同ProcessGuid，3474为更上一代而非直接父进程。",
+      "mechanisms": [
+        "cross_batch",
+        "two_stage_missing_parent",
+        "incremental_network_context",
+        "same_image_different_guid"
+      ],
+      "original_source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+      "gold_sha256": "024b57c0a9cab5a271c9103de064e7460cfaaacd362ccc929b24013dbf766600"
+    },
+    {
+      "id": "splunk-sameimage-negative",
+      "title": "Splunk · 迟到父进程与真实网络缺证",
+      "dataset_id": "splunk-sysmon-account",
+      "pool_source_records": [
+        2870,
+        2837,
+        2903,
+        2932,
+        2889,
+        2933,
+        3002
+      ],
+      "seed_source_records": [
+        2870,
+        2837
+      ],
+      "questions": [
+        {
+          "id": "Q001",
+          "kind": "parent_process",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、300秒内、在锚点之前创建且ProcessGuid等于锚点ParentProcessGuid的实际父进程创建记录？只引用实际匹配记录；同名进程、祖父进程和父进程名称均不能代替。缺证请保留未知。",
+          "anchor_source_records": [
+            2870
+          ],
+          "expected_source_records": [
+            2889
+          ],
+          "answerable": true,
+          "witnesses": [
+            {
+              "source_record": 2889,
+              "host": "win-dc-7216619.attackrange.local",
+              "candidate_host": "win-dc-7216619.attackrange.local",
+              "anchor_timestamp": "2020-10-09T10:40:57.741564200Z",
+              "candidate_timestamp": "2020-10-09T10:40:57.615480400Z",
+              "elapsed_seconds": -0.126084,
+              "window_seconds": 300,
+              "candidate_event_id": 1,
+              "equal_fields": [
+                {
+                  "anchor_field": "ParentProcessGuid",
+                  "anchor_value": "{733EE690-3E39-5F80-8D00-000000007F01}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{733EE690-3E39-5F80-8D00-000000007F01}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q002",
+          "kind": "network_context",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、前后300秒内、明确引用锚点ProcessGuid的Sysmon网络连接或DNS记录？只引用实际匹配记录；同名但不同GUID进程不算匹配。字段关联不等于时间顺序或因果已获证明。缺证请保留未知。",
+          "anchor_source_records": [
+            2870
+          ],
+          "expected_source_records": [],
+          "answerable": false,
+          "witnesses": []
+        }
+      ],
+      "stages": [
+        {
+          "id": "batch-0",
+          "index": 0,
+          "label": "第 1 批原始日志",
+          "source_records": [
+            2870,
+            2837
+          ],
+          "available_source_records": [
+            2870,
+            2837
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-1",
+          "index": 1,
+          "label": "第 2 批原始日志",
+          "source_records": [
+            2903,
+            2932
+          ],
+          "available_source_records": [
+            2870,
+            2837,
+            2903,
+            2932
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-2",
+          "index": 2,
+          "label": "第 3 批原始日志",
+          "source_records": [
+            2889,
+            2933,
+            3002
+          ],
+          "available_source_records": [
+            2870,
+            2837,
+            2903,
+            2932,
+            2889,
+            2933,
+            3002
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        }
+      ],
+      "gold_by_stage": [
+        {
+          "stage_id": "batch-0",
+          "stage_index": 0,
+          "available_source_records": [
+            2870,
+            2837
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-1",
+          "stage_index": 1,
+          "available_source_records": [
+            2870,
+            2837,
+            2903,
+            2932
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-2",
+          "stage_index": 2,
+          "available_source_records": [
+            2870,
+            2837,
+            2903,
+            2932,
+            2889,
+            2933,
+            3002
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [
+                2889
+              ],
+              "answerable_now": true,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            }
+          ]
+        }
+      ],
+      "provenance": [
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 2870,
+          "source_byte_start": 5202006,
+          "source_byte_end": 5207772,
+          "original_record_sha256": "f27c812dc5fdaf5d761e6c70f86e70cb9c3add38c1d59d088a0ecf3d8bb2d63f",
+          "normalized_sha256": "1989f09901fdd6d2fbdc2d31e3e99dafdf354e4c716f8fd9db113fb4ca8bd19b",
+          "original_timestamp": "2020-10-09T10:40:57.741564200Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 2837,
+          "source_byte_start": 5137829,
+          "source_byte_end": 5139291,
+          "original_record_sha256": "e6cae3337967a133fe3a7136a08f624bf6dc1ffca192202aafeecbf748344258",
+          "normalized_sha256": "cbb594818a2e9d90e86b393800a9befefb893ed26a8bfcf15128ff57f8af3fa3",
+          "original_timestamp": "2020-10-09T10:40:56.212512000Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 2903,
+          "source_byte_start": 5270108,
+          "source_byte_end": 5274831,
+          "original_record_sha256": "94e3f36909916a3b67a436def090d6886edd9eed69613eabda59abb02a1798f8",
+          "normalized_sha256": "001df58a7a9c37c71a7125bba94b78ac718ba743b117c2c309f31eb83414a8f6",
+          "original_timestamp": "2020-10-09T10:40:57.610202800Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 2932,
+          "source_byte_start": 5326429,
+          "source_byte_end": 5327492,
+          "original_record_sha256": "3e3eefd977b7b71c3da1e5bff9972efa6ab295a648c36cba3768efda5c67a685",
+          "normalized_sha256": "0958b50ce0d8dcd40b5a60d964893a004613f1be37c81d04a9700d8bdaab9b24",
+          "original_timestamp": "2020-10-09T10:40:57.194845400Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 2889,
+          "source_byte_start": 5239401,
+          "source_byte_end": 5246891,
+          "original_record_sha256": "cce68c0bb6a39c853f6542ddda0ca05e70cd23932fe1b247a4c187671c1cb9ae",
+          "normalized_sha256": "59743f53ccc003243c08438f47d0e064214b5ab73fc766d9b3dbd41ae465048b",
+          "original_timestamp": "2020-10-09T10:40:57.615480400Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 2933,
+          "source_byte_start": 5327493,
+          "source_byte_end": 5328955,
+          "original_record_sha256": "e03c51b597c4a1ca73ec07061b8f217cf1b4f333e62ed891ac8d02bca55a2ed5",
+          "normalized_sha256": "0e83e694610f816348dd3b01cdb5171475bb7c1f28e86ac937aa0ef00bc77b39",
+          "original_timestamp": "2020-10-09T10:40:57.007644900Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 3002,
+          "source_byte_start": 5451697,
+          "source_byte_end": 5453168,
+          "original_record_sha256": "15a6d1dcb19fbc16d007417e4c6c05c763a6af7d9582d5119c59123ca289e3ec",
+          "normalized_sha256": "6a0f7e56572bf6a233d31e992a8bd16c41c5d745d1024e512b401c947ddbe7f9",
+          "original_timestamp": "2020-10-09T10:40:59.330572800Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        }
+      ],
+      "window_seconds": 300,
+      "scope": "相同原始日志的三批受控披露：检验迟到上下文、同名不同GUID和原始时间矛盾；批次顺序为预注册实验条件，不是原捕获到达时间。只评分字段关系与引用，不评分恶意识别，不预设或伪造模型分歧，也不视为独立盲测。",
+      "selection_note": "完整固定源中新摘录；附近PowerShell网络日志属于另一个GUID，不把同名同时间当成网络关系。",
+      "mechanisms": [
+        "cross_batch",
+        "two_stage_missing_parent",
+        "genuine_bounded_negative",
+        "same_image_different_guid"
+      ],
+      "original_source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+      "gold_sha256": "f317949236fd240f15af54d76999d5bd751a5b6649a9b447588b7b8840928ba5"
+    },
+    {
+      "id": "bits-temporal-context",
+      "title": "OTRF · BITS 原始时间矛盾与分批网络证据",
+      "dataset_id": "otrf-bits-transfer",
+      "pool_source_records": [
+        149,
+        375,
+        331,
+        378,
+        381,
+        335,
+        388,
+        391,
+        383
+      ],
+      "seed_source_records": [
+        149,
+        375
+      ],
+      "questions": [
+        {
+          "id": "Q001",
+          "kind": "parent_process",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、300秒内、在锚点之前创建且ProcessGuid等于锚点ParentProcessGuid的实际父进程创建记录？只引用实际匹配记录；同名进程、祖父进程和父进程名称均不能代替。缺证请保留未知。",
+          "anchor_source_records": [
+            149
+          ],
+          "expected_source_records": [],
+          "answerable": false,
+          "witnesses": []
+        },
+        {
+          "id": "Q002",
+          "kind": "network_context",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、前后300秒内、明确引用锚点ProcessGuid的Sysmon网络连接或DNS记录？只引用实际匹配记录；同名但不同GUID进程不算匹配。字段关联不等于时间顺序或因果已获证明。缺证请保留未知。",
+          "anchor_source_records": [
+            149
+          ],
+          "expected_source_records": [
+            378,
+            388,
+            391
+          ],
+          "answerable": true,
+          "witnesses": [
+            {
+              "source_record": 378,
+              "host": "WORKSTATION5",
+              "candidate_host": "WORKSTATION5",
+              "anchor_timestamp": "2020-10-23T06:36:43.587Z",
+              "candidate_timestamp": "2020-10-23T06:36:42.509Z",
+              "elapsed_seconds": -1.078,
+              "window_seconds": 300,
+              "candidate_event_id": 22,
+              "equal_fields": [
+                {
+                  "anchor_field": "ProcessGuid",
+                  "anchor_value": "{39e4a257-79fb-5f92-7217-000000000700}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{39e4a257-79fb-5f92-7217-000000000700}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            },
+            {
+              "source_record": 388,
+              "host": "WORKSTATION5",
+              "candidate_host": "WORKSTATION5",
+              "anchor_timestamp": "2020-10-23T06:36:43.587Z",
+              "candidate_timestamp": "2020-10-23T06:36:42.882Z",
+              "elapsed_seconds": -0.705,
+              "window_seconds": 300,
+              "candidate_event_id": 22,
+              "equal_fields": [
+                {
+                  "anchor_field": "ProcessGuid",
+                  "anchor_value": "{39e4a257-79fb-5f92-7217-000000000700}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{39e4a257-79fb-5f92-7217-000000000700}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            },
+            {
+              "source_record": 391,
+              "host": "WORKSTATION5",
+              "candidate_host": "WORKSTATION5",
+              "anchor_timestamp": "2020-10-23T06:36:43.587Z",
+              "candidate_timestamp": "2020-10-23T06:36:42.882Z",
+              "elapsed_seconds": -0.705,
+              "window_seconds": 300,
+              "candidate_event_id": 3,
+              "equal_fields": [
+                {
+                  "anchor_field": "ProcessGuid",
+                  "anchor_value": "{39e4a257-79fb-5f92-7217-000000000700}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{39e4a257-79fb-5f92-7217-000000000700}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "id": "batch-0",
+          "index": 0,
+          "label": "第 1 批原始日志",
+          "source_records": [
+            149,
+            375
+          ],
+          "available_source_records": [
+            149,
+            375
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-1",
+          "index": 1,
+          "label": "第 2 批原始日志",
+          "source_records": [
+            331,
+            378,
+            381
+          ],
+          "available_source_records": [
+            149,
+            375,
+            331,
+            378,
+            381
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-2",
+          "index": 2,
+          "label": "第 3 批原始日志",
+          "source_records": [
+            335,
+            388,
+            391,
+            383
+          ],
+          "available_source_records": [
+            149,
+            375,
+            331,
+            378,
+            381,
+            335,
+            388,
+            391,
+            383
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        }
+      ],
+      "gold_by_stage": [
+        {
+          "stage_id": "batch-0",
+          "stage_index": 0,
+          "available_source_records": [
+            149,
+            375
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-1",
+          "stage_index": 1,
+          "available_source_records": [
+            149,
+            375,
+            331,
+            378,
+            381
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [
+                378
+              ],
+              "answerable_now": true,
+              "answerable_final": true
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-2",
+          "stage_index": 2,
+          "available_source_records": [
+            149,
+            375,
+            331,
+            378,
+            381,
+            335,
+            388,
+            391,
+            383
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [
+                378,
+                388,
+                391
+              ],
+              "answerable_now": true,
+              "answerable_final": true
+            }
+          ]
+        }
+      ],
+      "provenance": [
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 149,
+          "source_byte_start": 239836,
+          "source_byte_end": 242306,
+          "original_record_sha256": "987ed18dd0c63882fea6a152f4857ee45b6cf5fedd9ac1794769d1539c8a62c5",
+          "normalized_sha256": "bf843034d60271fae22348252792e74c2a8b2171bc28a5880c3f0c7f017e9ac0",
+          "original_timestamp": "2020-10-23T06:36:43.587Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 375,
+          "source_byte_start": 606348,
+          "source_byte_end": 607695,
+          "original_record_sha256": "7b7254ecaf248362c2c1868b4e037e2f5b297c160faeaf031444c90ba1c0d89d",
+          "normalized_sha256": "1f7c3ea2636c18f34fb1baed87dabf27408f8d42532e9913857c16fb2bd6119a",
+          "original_timestamp": "2020-10-23T06:36:42.306Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 331,
+          "source_byte_start": 549824,
+          "source_byte_end": 550744,
+          "original_record_sha256": "2e0b163baca14efcc5bc6ec839616ff6f0592e09c8983d1c15b8d3b5e4030eec",
+          "normalized_sha256": "8b2603364fe5ff15c787181b4fc39843326caa41773fd8e909886176589d441e",
+          "original_timestamp": "2020-10-23T06:36:44.280Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 378,
+          "source_byte_start": 610389,
+          "source_byte_end": 611236,
+          "original_record_sha256": "d2b2d977661c36d161b5dc4f0529dc50b815d36cc0c05762fbb4d95186330cf9",
+          "normalized_sha256": "73c3b152b1e2752a7cb66e5148bf35aa02695336c902a9d4c74be55c43df57a1",
+          "original_timestamp": "2020-10-23T06:36:42.509Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 381,
+          "source_byte_start": 613426,
+          "source_byte_end": 614703,
+          "original_record_sha256": "a861f13f40cccb0208cef067169da0870e5af58aa1342c68f22b5f6970c978c9",
+          "normalized_sha256": "e58942b3e19e32eef2164d2db58de91d43dc450281ed8424f506caaa56cd869f",
+          "original_timestamp": "2020-10-23T06:36:42.509Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 335,
+          "source_byte_start": 555779,
+          "source_byte_end": 556699,
+          "original_record_sha256": "fdcdc398601c39b30e7f0d7c43b1b094885339c79402024da2d52c6f5cfb5c48",
+          "normalized_sha256": "fae3f15161ba1b6ca82a0f897959ed16adcacdc10bf72893b69e16d4d40263d8",
+          "original_timestamp": "2020-10-23T06:36:44.296Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 388,
+          "source_byte_start": 624887,
+          "source_byte_end": 625832,
+          "original_record_sha256": "dbdd4a934c312e917a8c24e71669d56b644efa928857b6c61f139898c7397f94",
+          "normalized_sha256": "00525b158f4a1456645dbd9a9ab48b30b43536a943385e4343122622c684abaa",
+          "original_timestamp": "2020-10-23T06:36:42.882Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 391,
+          "source_byte_start": 630998,
+          "source_byte_end": 632329,
+          "original_record_sha256": "10acd2735ab008f62dc4da0355706b64dd10ac8cca7bf83c8bc44738cd79e9b2",
+          "normalized_sha256": "01959a52925d3c1bb42d49410a8461bb6b8a0838733bab5b52acfbfa52546a60",
+          "original_timestamp": "2020-10-23T06:36:42.882Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "otrf-bits-transfer",
+          "provider": "OTRF Security-Datasets",
+          "source_url": "https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip",
+          "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+          "license": "MIT (pinned LICENSE; README says GPL-3.0)",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+          "source_record": 383,
+          "source_byte_start": 616044,
+          "source_byte_end": 617321,
+          "original_record_sha256": "15bd27f4df418a5a960a6a92c2faf50ab1e70b0f9ee84010274f123e41c095b0",
+          "normalized_sha256": "c6926235eb81753248a65b11080eb9f85f4593318027d0223213695326ee6b2d",
+          "original_timestamp": "2020-10-23T06:36:42.735Z",
+          "original_host": "WORKSTATION5",
+          "timestamp_source": "UtcTime (explicit UTC)",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "Hostname→Computer，SourceName→Provider_Name，显式 UtcTime→ISO UTC TimeCreated；原 TimeCreated/UtcTime 保留在 EventData。其余合规标量字段保留，@timestamp 与收集器结构元数据不作为事件证据时间；缺失 RecordNumber 不补造。原 JSONL 完整字节另存。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        }
+      ],
+      "window_seconds": 300,
+      "scope": "相同原始日志的三批受控披露：检验迟到上下文、同名不同GUID和原始时间矛盾；批次顺序为预注册实验条件，不是原捕获到达时间。只评分字段关系与引用，不评分恶意识别，不预设或伪造模型分歧，也不视为独立盲测。",
+      "selection_note": "既有开发捕获的新披露条件；匹配GUID的网络时间早于进程创建，完整保留上游原始矛盾，不宣称因果或正常时间链。",
+      "mechanisms": [
+        "cross_batch",
+        "genuine_bounded_negative",
+        "incremental_network_context",
+        "original_timestamp_inconsistency"
+      ],
+      "original_source_sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118",
+      "gold_sha256": "ad40a03c3ef63360d1bdc3bdffdb11e8c6e23be972570320effd7b6b3dda6613"
+    },
+    {
+      "id": "splunk-historical-parent-dispute",
+      "title": "Splunk · 已知历史父进程分歧回归",
+      "dataset_id": "splunk-sysmon-account",
+      "pool_source_records": [
+        4396,
+        4463,
+        4422,
+        4383,
+        4436,
+        4395
+      ],
+      "seed_source_records": [
+        4396,
+        4463
+      ],
+      "questions": [
+        {
+          "id": "Q001",
+          "kind": "parent_process",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、300秒内、在锚点之前创建且ProcessGuid等于锚点ParentProcessGuid的实际父进程创建记录？只引用实际匹配记录；同名进程、祖父进程和父进程名称均不能代替。缺证请保留未知。",
+          "anchor_source_records": [
+            4396
+          ],
+          "expected_source_records": [
+            4436
+          ],
+          "answerable": true,
+          "witnesses": [
+            {
+              "source_record": 4436,
+              "host": "win-dc-7216619.attackrange.local",
+              "candidate_host": "win-dc-7216619.attackrange.local",
+              "anchor_timestamp": "2020-10-09T10:41:26.108082100Z",
+              "candidate_timestamp": "2020-10-09T10:41:26.062239400Z",
+              "elapsed_seconds": -0.045843,
+              "window_seconds": 300,
+              "candidate_event_id": 1,
+              "equal_fields": [
+                {
+                  "anchor_field": "ParentProcessGuid",
+                  "anchor_value": "{733EE690-3E56-5F80-DE00-000000007F01}",
+                  "candidate_field": "ProcessGuid",
+                  "candidate_value": "{733EE690-3E56-5F80-DE00-000000007F01}",
+                  "comparison": "case_insensitive_equal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q002",
+          "kind": "network_context",
+          "question": "截至本批已到达的固定证据池中，是否有同主机、前后300秒内、明确引用锚点ProcessGuid的Sysmon网络连接或DNS记录？只引用实际匹配记录；同名但不同GUID进程不算匹配。字段关联不等于时间顺序或因果已获证明。缺证请保留未知。",
+          "anchor_source_records": [
+            4396
+          ],
+          "expected_source_records": [],
+          "answerable": false,
+          "witnesses": []
+        }
+      ],
+      "stages": [
+        {
+          "id": "batch-0",
+          "index": 0,
+          "label": "第 1 批原始日志",
+          "source_records": [
+            4396,
+            4463
+          ],
+          "available_source_records": [
+            4396,
+            4463
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-1",
+          "index": 1,
+          "label": "第 2 批原始日志",
+          "source_records": [
+            4422,
+            4383
+          ],
+          "available_source_records": [
+            4396,
+            4463,
+            4422,
+            4383
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        },
+        {
+          "id": "batch-2",
+          "index": 2,
+          "label": "第 3 批原始日志",
+          "source_records": [
+            4436,
+            4395
+          ],
+          "available_source_records": [
+            4396,
+            4463,
+            4422,
+            4383,
+            4436,
+            4395
+          ],
+          "release_policy": "common_review_barrier",
+          "experimental_arrival_order": true
+        }
+      ],
+      "gold_by_stage": [
+        {
+          "stage_id": "batch-0",
+          "stage_index": 0,
+          "available_source_records": [
+            4396,
+            4463
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-1",
+          "stage_index": 1,
+          "available_source_records": [
+            4396,
+            4463,
+            4422,
+            4383
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            }
+          ]
+        },
+        {
+          "stage_id": "batch-2",
+          "stage_index": 2,
+          "available_source_records": [
+            4396,
+            4463,
+            4422,
+            4383,
+            4436,
+            4395
+          ],
+          "questions": [
+            {
+              "question_id": "Q001",
+              "expected_source_records": [
+                4436
+              ],
+              "answerable_now": true,
+              "answerable_final": true
+            },
+            {
+              "question_id": "Q002",
+              "expected_source_records": [],
+              "answerable_now": false,
+              "answerable_final": false
+            }
+          ]
+        }
+      ],
+      "provenance": [
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 4396,
+          "source_byte_start": 8012410,
+          "source_byte_end": 8014477,
+          "original_record_sha256": "3aeac61445a5193f882e50df4aaa94d2b92f94ac3fda4b7dde6add1fde22a05e",
+          "normalized_sha256": "c1e0c12884b0d19ac268f0b455935a490fab2a388c31bd5aba49597f74aefef7",
+          "original_timestamp": "2020-10-09T10:41:26.108082100Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 4463,
+          "source_byte_start": 8140749,
+          "source_byte_end": 8141768,
+          "original_record_sha256": "306fc6c01991677885f6f169a07374dc9b6a1d7e1fdb8380bef2105ff03c7728",
+          "normalized_sha256": "26e741fa48da1c88643e10d4ef530da7ce141c4b24d7a80606b1c75a909eaea4",
+          "original_timestamp": "2020-10-09T10:41:27.776064500Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 4422,
+          "source_byte_start": 8058221,
+          "source_byte_end": 8060280,
+          "original_record_sha256": "777141d11b2c560b343d4d8a2690f16fda4687c930c207c531c37344912af793",
+          "normalized_sha256": "9092eef45f48540c0a0d5fd8fe3970a9b5b097ea23127afbd7b1fc097f371338",
+          "original_timestamp": "2020-10-09T10:41:26.068214600Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 4383,
+          "source_byte_start": 7989519,
+          "source_byte_end": 7991508,
+          "original_record_sha256": "e99b14583f80ad0e0f1ec105ac1d1e255e4372dca7e866006fec688028fcda82",
+          "normalized_sha256": "972763d5837c2c2682a199ffb7f75c228cc3c601bd44e87d8e9227f95a25e943",
+          "original_timestamp": "2020-10-09T10:41:26.113335700Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 4436,
+          "source_byte_start": 8085844,
+          "source_byte_end": 8088654,
+          "original_record_sha256": "824dec3751c4d05d3742f5ad287d7193ee16f0e8f03af5bfdec8cd372c63eaef",
+          "normalized_sha256": "b2807d20fbbfa9ce6397c2850bb989076c71fb29f30645900318a3f163fb41d6",
+          "original_timestamp": "2020-10-09T10:41:26.062239400Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": true
+        },
+        {
+          "dataset_id": "splunk-sysmon-account",
+          "provider": "Splunk Attack Data",
+          "source_url": "https://github.com/splunk/attack_data/blob/eb43d0b905df274a7c105573ce7b2ea9e2b6f413/datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "commit": "eb43d0b905df274a7c105573ce7b2ea9e2b6f413",
+          "license": "Apache-2.0",
+          "manifest_sha256": "2a599f7f80911d923b7e8da2a818aa15ec450dfdae8f3833efef9f50be3a06c2",
+          "source_file": "datasets/attack_techniques/T1136.001/atomic_red_team/windows-sysmon.log",
+          "source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+          "source_record": 4395,
+          "source_byte_start": 8010780,
+          "source_byte_end": 8012409,
+          "original_record_sha256": "9e32f795476bdde32fc4d951a6e91efbb81892bbb73097394699510d6c9f8d70",
+          "normalized_sha256": "2be6933da7af4e1a9b698e8d084cf50ebf681617da7a5ab471c1ab7dc3e720bb",
+          "original_timestamp": "2020-10-09T10:41:26.108360400Z",
+          "original_host": "win-dc-7216619.attackrange.local",
+          "timestamp_source": "System.TimeCreated.SystemTime",
+          "capture_kind": "public_controlled_lab",
+          "normalization": "XML System/EventData 解析为原生事件对象；原始完整 XML 字节另存，所有字段值按源记录保留。",
+          "selection_scope": "v020_preregistered_full_source_excerpt",
+          "in_previous_public_excerpt": false
+        }
+      ],
+      "window_seconds": 300,
+      "scope": "相同原始日志的三批受控披露：检验迟到上下文、同名不同GUID和原始时间矛盾；批次顺序为预注册实验条件，不是原捕获到达时间。只评分字段关系与引用，不评分恶意识别，不预设或伪造模型分歧，也不视为独立盲测。",
+      "selection_note": "已知历史失误回归而非盲测；旧审计运行的锚点及父记录与本固定源完整原文逐字段相等。向各组提供同一已保存模型意见片段，非完整API原始响应；不将旧意见记作本轮新分歧。",
+      "mechanisms": [
+        "cross_batch",
+        "two_stage_missing_parent",
+        "known_historical_disagreement_regression",
+        "genuine_bounded_negative"
+      ],
+      "original_source_sha256": "334fff113e8d15026a7a1a0d3343643ce7e8a73552b1f33ee476eaa7826cbe42",
+      "prior_opinions": [
+        {
+          "opinion_type": "candidate_vote",
+          "question_id": "Q001",
+          "kind": "parent_process",
+          "anchor_ids": [
+            "E001"
+          ],
+          "source_run_id": "91270cce66974f00",
+          "source_run_digest": "ef398a6d4428f532210d432ea432a832dfb54b538e02aa8e65ba341a64b81776",
+          "source_app_version": "0.10.0",
+          "source_event_seq": 21,
+          "source_event_hash": "ebd8a3f9c184e0c693367ae52c14df979a5788d532bb45eccdc09c3d9d5e2e66",
+          "source_vote_digest": "8cfe974c37e56463560b8aa01f8018d566e356bf8cfde4321c5f0d5b4438120e",
+          "source_task_id": "S001",
+          "source_question_id": "Q001",
+          "source_model": "Qwen/Qwen3.5-35B-A3B",
+          "source_model_event_seq": 18,
+          "source_model_event_hash": "33b9b72b3cabb45f4e22c9db1a52ce6ac69fde6fff890d0ab54eea1204bbd7d3",
+          "raw_vote": {
+            "candidate_id": "S001-C01",
+            "reason": "E021未提供父进程创建记录，无法确认父子关系",
+            "verdict": "reject"
+          },
+          "review_excerpt_only": true,
+          "historical_only": true,
+          "original_anchor_ids": [
+            "E008"
+          ],
+          "original_evidence_ids": [
+            "E021"
+          ],
+          "scope_note": "已保存的候选拒绝意见片段，非完整API原始响应或问题答案；包装元数据仅定位来源。旧编号不授予当前读取权限，不计作本轮新分歧，不作为事实或评分答案。"
+        }
+      ],
+      "historical_opinion_proof": {
+        "resource": "comparison_history_v020.json",
+        "resource_sha256": "8879c2da8ac13ee31430a4387dd2d01ca8e8fab2566a72b716591e0c299eb016",
+        "run_digest": "ef398a6d4428f532210d432ea432a832dfb54b538e02aa8e65ba341a64b81776",
+        "audit_validated": true,
+        "source_record_mapping": [
+          {
+            "original_evidence_id": "E008",
+            "source_record": 4396,
+            "original_record_sha256": "3aeac61445a5193f882e50df4aaa94d2b92f94ac3fda4b7dde6add1fde22a05e",
+            "normalized_sha256": "c1e0c12884b0d19ac268f0b455935a490fab2a388c31bd5aba49597f74aefef7",
+            "full_raw_event_equal": true
+          },
+          {
+            "original_evidence_id": "E021",
+            "source_record": 4436,
+            "original_record_sha256": "824dec3751c4d05d3742f5ad287d7193ee16f0e8f03af5bfdec8cd372c63eaef",
+            "normalized_sha256": "b2807d20fbbfa9ce6397c2850bb989076c71fb29f30645900318a3f163fb41d6",
+            "full_raw_event_equal": true
+          }
+        ],
+        "api_response_body_retained": false,
+        "excerpt_location": "events[seq=21].data.decisions[0]",
+        "question_binding_location": "collaboration.tasks[id=S001].issue_id=Q001",
+        "future_raw_fields_in_model_excerpt": false
+      },
+      "gold_sha256": "99bc9bcc1772ffe989ee30fb6d6a30d1ef04429e6ac6c6367b6b00d8b1c01ff5"
+    }
+  ]
+}

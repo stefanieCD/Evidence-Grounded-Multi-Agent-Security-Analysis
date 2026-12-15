@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "upstream_archive_url": "https://codeload.github.com/kbandla/dpkt/tar.gz/refs/tags/v1.9.8",
+  "upstream_archive_sha256": "9990639e19a9c8f1db4af453b7e6a45ef2995ec03e13bac35b9824839fd46867",
+  "license_sha256": "4c5ffde575425591cbd51410219a6b98bbbb717e0c5784187e356653da8e5095",
+  "samples": [
+    {
+      "id": "dpkt-http",
+      "filename": "http.pcap",
+      "format": "pcap",
+      "path": "http.pcap",
+      "sha256": "25a72bdf10339f2c29916920c8b9501d294923108de8f29b19aba7cc001ab60d",
+      "input_bytes": 25803,
+      "source_url": "https://raw.githubusercontent.com/kbandla/dpkt/v1.9.8/examples/data/http.pcap",
+      "repository": "https://github.com/kbandla/dpkt",
+      "version": "v1.9.8",
+      "license": "BSD-3-Clause",
+      "description": "公开 HTTP 请求与响应抓包，用于连接方向、HTTP 主机与方法提取验证。",
+      "label": "公开协议样本，不作为恶意或正常分类真值"
+    },
+    {
+      "id": "dpkt-nb6-http",
+      "filename": "nb6-http.pcap",
+      "format": "pcap",
+      "path": "nb6-http.pcap",
+      "sha256": "8af47406b623a45c2523ba3ca230d4b7b61f15c9c1dd85411a5f5e6f9210d0df",
+      "input_bytes": 8809,
+      "source_url": "https://raw.githubusercontent.com/kbandla/dpkt/v1.9.8/examples/data/nb6-http.pcap",
+      "repository": "https://github.com/kbandla/dpkt",
+      "version": "v1.9.8",
+      "license": "BSD-3-Clause",
+      "description": "公开设备 HTTP 交互抓包，包含非 IP 帧，用于跳过计数与 HTTP 元数据验证。",
+      "label": "公开协议样本，不作为恶意或正常分类真值"
+    },
+    {
+      "id": "dpkt-dns_icmp",
+      "filename": "dns_icmp.pcap",
+      "format": "pcap",
+      "path": "dns_icmp.pcap",
+      "sha256": "8879f4a48b7cb3f586211d760cdec5fac802f9bd78f4937e36f000c6eb651aa6",
+      "input_bytes": 3636,
+      "source_url": "https://raw.githubusercontent.com/kbandla/dpkt/v1.9.8/examples/data/dns_icmp.pcap",
+      "repository": "https://github.com/kbandla/dpkt",
+      "version": "v1.9.8",
+      "license": "BSD-3-Clause",
+      "description": "公开 DNS 与 ICMP 抓包，用于名称解析与非 TCP 通信验证。",
+      "label": "公开协议样本，不作为恶意或正常分类真值"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+author: Stanislav Miskovic
+id: cc9b25ec-efc9-11eb-926b-550bf0943fbb
+date: '2021-02-23'
+description: Account manipulation with likely malicious intent or tools.
+environment: attack_range
+directory: account_manipulation
+mitre_technique:
+- T1098
+datasets:
+- name: xml-windows-security
+  path: /datasets/attack_techniques/T1098/account_manipulation/xml-windows-security.log
+  sourcetype: XmlWinEventLog
+  source: XmlWinEventLog:Security
