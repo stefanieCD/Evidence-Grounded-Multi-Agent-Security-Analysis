@@ -1,0 +1,75 @@
+/* DOM fixtures: workflow wiring and truthful state display, not real captures. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require(process.env.AGENTGUARD_PLAYWRIGHT||'playwright-core');
+const ui=require('../agentguard/static/joint-cases.js');
+(async()=>{
+ let checks=0;const check=(label,value)=>{assert(value,label);checks++;};
+ const watch={id:'w1',status:'active',stats:{scanned_artifacts:1,matched_records:0,new_evidence:0,unmatched_artifacts:1},cases:[]};
+ check('Network intake alone never marks host matching complete',ui.stages(watch,null)[0].status==='done'&&ui.stages(watch,null)[1].status==='pending'&&ui.stages(watch,null)[2].status==='waiting');
+ check('Unknown count is not invented as zero',ui.stages({stats:{}},null)[0].detail==='等待来源产生新记录');
+ check('Unrelated reviewed run cannot complete case workflow',ui.stages({...watch,cases:[{latest_run_id:'mine'}]}, {id:'other',finished_at:'now',audit:{valid:true},events:[{kind:'review_completed'}]})[3].status==='waiting');
+ check('A sealed failed run cannot appear successfully reviewed',ui.stages({...watch,cases:[{latest_run_id:'mine'}]}, {id:'mine',status:'failed',finished_at:'now',audit:{valid:true},events:[]})[3].status==='attention');
+ check('Case membership retains Windows lineage',ui.runIds({cases:[{latest_run_id:'traffic',windows_run_ids:['windows']}]}).has('windows'));
+ const browser=await chromium.launch({headless:true,...(process.env.AGENTGUARD_CHROME?{executablePath:process.env.AGENTGUARD_CHROME}:{})}),page=await browser.newPage({viewport:{width:1360,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.setContent('<html><meta name="viewport" content="width=device-width"><body><main class="page active" style="display:block;margin:auto;max-width:1100px;padding:20px"><section id="joint-case-cockpit" class="jc-cockpit"></section><section id="traffic-capture-root"></section></main></body></html>');
+  for(const file of ['style.css','traffic.css','joint-cases.css'])await page.addStyleTag({content:fs.readFileSync(path.join(__dirname,'../agentguard/static',file),'utf8')});
+  await page.addScriptTag({content:fs.readFileSync(path.join(__dirname,'../agentguard/static/joint-cases.js'),'utf8')});
+  await page.evaluate(()=>{
+   window.requests=[];window.openedRuns=[];window.openedAnalyses=[];window.openedWorkspace=[];window.currentRun={id:'other-run',events:[]};window.following=true;
+   window.fixtures={capabilities:{native:{available:false,permission:'denied',reason:'BPF 读取权限不足'},socket_observation_available:true,pcap_tail:{available:true},interfaces:[{name:'en0',index:1}]},sessions:[],watches:[],sources:[{id:'windows-1',format:'windows_event',name:'Windows <img src=x onerror="window.pwned=1">',input_kind:'public_replay'}],feeds:[{id:'feed-1',path:'/tmp/eve.json',status:'active'}]};
+   window.testApi=async(url,method='GET',payload)=>{window.requests.push({url,method,payload});
+    if(url==='/api/traffic/captures'&&method==='GET')return{capabilities:window.fixtures.capabilities,sessions:window.fixtures.sessions};
+    if(url==='/api/traffic/captures'&&method==='POST'){const session={...payload,id:'capture-1',created_at:'2026-10-23T10:00:00Z',started_at:'2026-10-23T10:00:00Z',last_poll_at:'2026-10-23T10:00:02Z',status:payload.mode==='socket_observation'?'running':'active',accepted_packets:0,accepted_bytes:0,connection_count:2,accepted_records:1,analysis_count:1,last_analysis_id:'traffic-1'};window.fixtures.sessions=[session];return{session};}
+    if(url==='/api/traffic/captures/capture-1/pause'||url==='/api/traffic/captures/capture-1/resume'){window.fixtures.sessions[0].status=url.endsWith('/pause')?'paused':'running';return{session:window.fixtures.sessions[0]};}
+    if(url==='/api/traffic/captures/capture-1/stop'){window.fixtures.sessions[0].status='stopped';return{session:window.fixtures.sessions[0]};}
+    if(url==='/api/traffic')return{feeds:window.fixtures.feeds};
+    if(url==='/api/sources')return{sources:window.fixtures.sources};
+    if(url==='/api/collaboration')return{api_available:true};
+    if(url==='/api/joint-cases'&&method==='GET')return{watches:window.fixtures.watches};
+    if(url==='/api/joint-cases'&&method==='POST'){const w={...payload,id:'watch-1',status:'active',stats:{scanned_artifacts:1,matched_records:0,new_evidence:0,auto_runs:0,model_calls:0,duplicate_evidence:0,unmatched_artifacts:1},cases:[],timeline:[{kind:'watch_started',message:'联合案件跟踪已启用',timestamp:'2026-10-23T10:00:03Z'}]};window.fixtures.watches=[w];return{watch:w};}
+    if(url==='/api/joint-cases/watch-1/pause'||url==='/api/joint-cases/watch-1/resume'){window.fixtures.watches[0].status=url.endsWith('/pause')?'paused':'active';return{watch:window.fixtures.watches[0]};}
+    throw new Error(`Unexpected API: ${url}`);
+   };
+   window.joint=AgentJointCases.setup({api:window.testApi,getRun:()=>window.currentRun,isFollowing:()=>window.following,onRun:async id=>{window.openedRuns.push(id);window.currentRun={id,status:'running',events:[]};},onTraffic:id=>window.openedAnalyses.push(id)});
+   window.capture=AgentJointCases.setupCapture({api:window.testApi,onAnalysis:id=>window.openedAnalyses.push(id),onWorkspace:id=>window.openedWorkspace.push(id)});
+   window.joint.setActive(true);window.capture.setActive(true);
+  });
+  await page.waitForFunction(()=>document.querySelector('#traffic-capture-mode').value==='socket_observation');
+  check('Permission denial remains clearly visible',(await page.locator('.tc-capability').innerText()).includes('缺少抓包权限'));
+  check('Native capture disabled when BPF permissions denied',await page.locator('#traffic-capture-mode option[value=native]').evaluate(n=>n.disabled));
+  check('Available OS observer distinguished from packet capture',(await page.locator('.tc-form').innerText()).includes('不含数据包内容、包数和字节数'));
+  check('Polling does not create captures or model work',await page.evaluate(()=>window.requests.every(r=>r.method==='GET')));
+  await page.locator('#traffic-capture-hosts').fill('127.0.0.1');await page.locator('#traffic-capture-ports').fill('8765');await page.locator('#traffic-capture-start-button').click();
+  await page.waitForFunction(()=>window.fixtures.sessions.length===1);
+  check('OS connection observer uses real API mode and bounded time',await page.evaluate(()=>{const c=window.requests.find(r=>r.url==='/api/traffic/captures'&&r.method==='POST');return c.payload.mode==='socket_observation'&&c.payload.duration_seconds===60&&c.payload.hosts[0]==='127.0.0.1'&&c.payload.ports[0]===8765;}));
+  check('OS observer session does not show fake packet or byte counts',!(await page.locator('#traffic-capture-sessions').innerText()).includes('已接收数据包')&&!(await page.locator('#traffic-capture-sessions').innerText()).includes('KiB'));
+  check('OS observer counts exact backend observations',(await page.locator('#traffic-capture-sessions .jc-metrics').innerText()).includes('最近观测到的连接\n2'));
+  await page.locator('#traffic-capture-sessions').getByRole('button',{name:'查看最新流量',exact:true}).click();check('Capture analysis link uses immutable server analysis',await page.evaluate(()=>window.openedAnalyses[0]==='traffic-1'));
+  check('Running OS observation is labelled accurately',(await page.locator('#traffic-capture-sessions').innerText()).includes('正在观测 · 连接元数据'));
+  await page.locator('#traffic-capture-sessions').getByRole('button',{name:'暂停接入',exact:true}).click();check('Paused observer offers real recovery control',await page.locator('#traffic-capture-sessions').getByRole('button',{name:'恢复接入',exact:true}).count()===1);await page.locator('#traffic-capture-sessions').getByRole('button',{name:'恢复接入',exact:true}).click();check('Resume returns observer to active controls',await page.locator('#traffic-capture-sessions').getByRole('button',{name:'暂停接入',exact:true}).count()===1);
+  await page.locator('#traffic-capture-sessions').getByRole('button',{name:'停止',exact:true}).click();check('Stop calls actual capture control',await page.evaluate(()=>window.requests.some(r=>r.url==='/api/traffic/captures/capture-1/stop'&&r.method==='POST')));
+  check('Stopped acquisition cannot look active',(await page.locator('#traffic-capture-sessions').innerText()).includes('已停止'));
+  await page.locator('#traffic-capture-mode').selectOption('pcap_tail');await page.locator('#traffic-capture-path').fill('/tmp/network.pcap');await page.locator('#traffic-capture-start-button').click();check('External PCAP starts from new data by default',await page.evaluate(()=>window.requests.filter(r=>r.url==='/api/traffic/captures'&&r.method==='POST').at(-1).payload.start_position==='end'));
+  await page.evaluate(async()=>{window.fixtures.capabilities.native={available:true,permission:'available',reason:''};await window.capture.refresh();});await page.locator('#traffic-capture-mode').selectOption('native');await page.locator('#traffic-capture-hosts').fill('');await page.locator('#traffic-capture-ports').fill('');const before=await page.evaluate(()=>window.requests.filter(r=>r.url==='/api/traffic/captures'&&r.method==='POST').length);await page.locator('#traffic-capture-start-button').click();check('Unbounded native capture rejected before request',(await page.locator('.tc-error[role=alert]').innerText()).includes('指定主机 IP 或端口')&&await page.evaluate(()=>window.requests.filter(r=>r.url==='/api/traffic/captures'&&r.method==='POST').length)===before);
+  await page.locator('#traffic-capture-ports').fill('70000');await page.locator('#traffic-capture-start-button').click();check('Invalid capture port rejected',(await page.locator('.tc-error[role=alert]').innerText()).includes('65535'));
+  await page.locator('#traffic-capture-ports').fill('443');await page.locator('#traffic-capture-start-button').click();check('Native capture explicitly scopes interface and packet bound',await page.evaluate(()=>{const c=window.requests.filter(r=>r.url==='/api/traffic/captures'&&r.method==='POST').at(-1);return c.payload.interface==='en0'&&c.payload.packet_limit===5000&&c.payload.ports[0]===443;}));
+  await page.evaluate(async()=>{window.fixtures.sessions[0].status='draining';await window.capture.refresh();});check('Draining packets never pretends capture is still running',(await page.locator('#traffic-capture-sessions').innerText()).includes('停止采集，补齐已捕获数据')&&await page.locator('#traffic-capture-sessions').getByRole('button',{name:'停止',exact:true}).count()===0);
+  if(!await page.locator('.jc-config').evaluate(n=>n.open))await page.locator('.jc-config>summary').click();await page.locator('#joint-case-traffic').selectOption('feed:feed-1');await page.locator('#joint-case-scope').fill('实验网 A');await page.locator('#joint-case-create').click();check('Windows scope must be explicitly selected',(await page.locator('.jc-error').innerText()).includes('至少一个'));
+  await page.locator('#joint-source-windows-1').check();await page.locator('#joint-case-mode').selectOption('api');await page.locator('#joint-case-create').click();await page.waitForFunction(()=>window.fixtures.watches.length===1);
+  check('Joint watch passes explicit source, scope and finite model budget',await page.evaluate(()=>{const c=window.requests.find(r=>r.url==='/api/joint-cases'&&r.method==='POST');return c.payload.traffic_feed_id==='feed-1'&&c.payload.windows_source_ids.join()==='windows-1'&&c.payload.network_scope==='实验网 A'&&c.payload.mode==='api'&&c.payload.budget_cny===.5&&c.payload.max_auto_runs===5;}));
+  check('No injected source markup is executed',await page.locator('img').count()===0&&!await page.evaluate(()=>window.pwned));
+  check('Unmatched traffic explicitly waits for Windows',(await page.locator('.jc-cases').innerText()).includes('尚未找到所选 Windows'));
+  check('No match means no completed case stage',await page.locator('.jc-stage[data-stage="2"]').getAttribute('data-status')==='waiting');
+  await page.evaluate(async()=>{const w=window.fixtures.watches[0];w.status='processing';w.active_run_id='run-1';w.stats={scanned_artifacts:2,matched_records:1,new_evidence:2,auto_runs:1,model_calls:3,duplicate_evidence:5,unmatched_artifacts:0};w.cases=[{id:'case-1',host:'HOST-A',process_guid:'GUID-A',flow_count:1,correlation_count:1,latest_run_id:'run-1',windows_run_ids:['windows-run'],status:'running',revision:1,last_analysis_id:'joint-evidence',last_delta_count:2,evidence_sources:[{traffic_analysis_id:'traffic-1',raw_sha256:'a'.repeat(64),windows_analysis_id:'windows-1',record_sha256:'b'.repeat(64),source_id:'windows-1'}]}];w.timeline.push({kind:'run_started',run_id:'run-1',case_id:'case-1',timestamp:'2026-10-23T10:00:06Z'});await window.joint.refresh();});
+  check('Creating a watch arms following of newly started real run',await page.evaluate(()=>window.openedRuns.includes('run-1')));
+  check('Joint case displays actual host and two-source evidence',(await page.locator('.jc-case').innerText()).includes('HOST-A')&&(await page.locator('.jc-case').innerText()).includes('1 个流量会话'));
+  await page.locator('.jc-case summary').click();check('Evidence retains both original digests',(await page.locator('.jc-case pre').innerText()).includes('raw_sha256')&&(await page.locator('.jc-case pre').innerText()).includes('record_sha256'));
+  await page.locator('.jc-case').getByRole('button',{name:'查看联合流量证据',exact:true}).click();check('Joint proof opens exact sealed analysis',await page.evaluate(()=>window.openedAnalyses.includes('joint-evidence')));
+  await page.locator('#joint-case-toggle').click();check('Pause preserves and controls existing watch',await page.locator('#joint-case-toggle').innerText()==='恢复跟踪');await page.locator('#joint-case-toggle').click();check('Resume controls existing watch',await page.locator('#joint-case-toggle').innerText()==='暂停跟踪');
+  await page.evaluate(async()=>{window.following=false;const w=window.fixtures.watches[0];w.active_run_id='run-2';w.cases[0].latest_run_id='run-2';await window.joint.refresh();});check('History replay is never interrupted by auto-follow',await page.evaluate(()=>!window.openedRuns.includes('run-2'))&&(await page.locator('.jc-follow').innerText()).includes('历史回放'));
+  await page.evaluate(()=>{window.following=true;window.currentRun={id:'run-2',status:'completed',finished_at:'now',audit:{valid:true},events:[{seq:1,kind:'review_completed'}]};window.fixtures.watches[0].status='active';window.joint.render(true);});check('Sealed actual run marks workflow complete',await page.locator('.jc-stage[data-stage="3"]').getAttribute('data-status')==='done');
+  await page.evaluate(()=>{window.joint.setActive(false);window.capture.setActive(false);});await page.setViewportSize({width:390,height:844});check('Mobile layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  check('No browser JavaScript errors',errors.length===0);console.log(JSON.stringify({status:'passed',checks,scope:'Isolated UI fixtures; no network capture, model calls, or real-scene claims'}));
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
