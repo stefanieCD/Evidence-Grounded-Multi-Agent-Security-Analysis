@@ -45,7 +45,35 @@ def get_components():
             '准备阶段与模型协作共用运行标识，支持外部扫描、结果复用、取消、共享预算以及模型意见和宿主事实分离。',
             'schema 4 绑定来源摘要、原始事件、显式裁减的模型投影、指标目录和协作记录；界面分别展示全批检测覆盖与有界模型审阅范围。',
         ])
-        result['limitations'].append('未集成 LangGraph、完整 CaMeL 或完整 Sigma 平台；AgentDojo 仅为明确列出的官方任务子集。')
+        from .graph_orchestrator import langgraph_status
+        lg = langgraph_status()
+        result['components'].append({
+            'id': 'langgraph',
+            'name': 'LangGraph',
+            'version': lg['langgraph_version'] or 'optional (not installed)',
+            'commit': 'upstream-pypi',
+            'source_url': 'https://github.com/langchain-ai/langgraph',
+            'license': 'MIT',
+            'usage': (
+                f"已接入真实 LangGraph StateGraph + MemorySaver 状态图编排后端（当前激活版本 {lg['langgraph_version']}），"
+                "编排 intake → admission_gate → planner → workers → critic → recheck → host_verify → exit_gate。"
+                if lg['langgraph_available'] else
+                "已实现 LangGraph StateGraph 编排适配器；当前运行环境未安装 langgraph，自动降级为同构零依赖 stdlib_fallback 状态图。可执行 pip install \".[langgraph]\" 启用。"
+            ),
+            'modifications': [
+                '不修改上游 LangGraph 代码；在 agentguard/graph_orchestrator.py 中以只读宿主节点与条件边编译状态图。',
+                '保留宿主计划校验、只读工具边界、8KB 上下文裁剪与哈希链审计，模型输出不能绕过宿主核验。',
+            ],
+            'limitations': [
+                '当前检查点使用内存级 MemorySaver 跟踪单次运行轨迹；跨进程重启恢复需额外配置持久化检查点存储。',
+            ],
+            'files': [],
+        })
+        result['own_contributions'].extend([
+            'v0.22 接入 LangGraph StateGraph 编排后端（含零依赖同构降级）、显式准入/准出闸门与 8KB 上下文裁剪、以及可离线 A/B 对照与择优上线的受控自进化闭环。',
+        ])
+        result['limitations'] = [item for item in result.get('limitations', []) if '未集成 LangGraph' not in item]
+        result['limitations'].append('未集成完整 CaMeL 或完整 Sigma 平台；AgentDojo 仅为明确列出的官方任务子集；LangGraph 为可选依赖，未安装时自动使用同构 stdlib 状态图。')
         return result
     except FileNotFoundError:
         return {'components': [], 'own_contributions': [],

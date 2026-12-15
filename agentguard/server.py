@@ -185,6 +185,8 @@ class Application:
         self.paired_replays = PairedReplayManager(self, private_write)
         from .comparison import ComparisonManager
         self.comparisons = ComparisonManager(self, private_write)
+        from .orchestration_policy import PolicyRegistry
+        self.policy_registry = PolicyRegistry(self, private_write)
         from .evolution import EvolutionManager
         self.evolution = EvolutionManager(self, private_write)
         from .alert_workbench import AlertWorkbench
@@ -262,7 +264,10 @@ class Application:
         budget = self.integrations.budget()
         routing = routing_status(settings)
         available = api_available(settings) and budget["available"] and budget["remaining_cny"] > 0
+        from .graph_orchestrator import langgraph_status
         return {"orchestration": "multi_agent_v1", "supported_orchestrations": ["multi_agent_v1", "windows_multi_agent_v1", "traffic_multi_agent_v1"], "api_available": available,
+                "graph_runtime": langgraph_status(),
+                "active_policy": self.policy_registry.active(),
                 "traffic_investigation": {"available": True, "pcap": True, "pcapng": True, "zeek_jsonl": True, "suricata_eve": True, "splunk_stream_jsonl": True, "paired_public_delivery": True, "continuous_file_ingestion": True, "sysmon_tuple_time_correlation": True,
                     "bounded_native_capture": True, "continuous_pcap": True, "socket_observation": True,
                     "joint_case_followup": True, "late_evidence_review": True, "source_scope_binding": True},
@@ -346,7 +351,7 @@ class Application:
         if isinstance(request, dict) and request.get("orchestration") == "windows_multi_agent_v1":
             from .windows_runtime import start
             return start(self, request)
-        extra = {"orchestration", "objective", "max_parallel", "max_calls", "budget_cny", "deadline_seconds"}
+        extra = {"orchestration", "objective", "max_parallel", "max_calls", "budget_cny", "deadline_seconds", "graph_backend"}
         if not isinstance(request, dict) or set(request) - ({"scenario", "mode", "policy", "custom_data"} | extra):
             raise ValueError("运行参数包含不支持的字段")
         multi = request.get("orchestration") == "multi_agent_v1"
@@ -363,6 +368,7 @@ class Application:
             settings = deepcopy(self.settings)
             if multi:
                 from .multi_agent import MultiAgentRunner
+                settings["_orchestration_policy"] = self.policy_registry.active()
                 # Construction validates all parameters before reserving funds.
                 runner = MultiAgentRunner(rid, request, settings, self.update)
                 if request.get("mode", "demo") == "api":
@@ -622,6 +628,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, self.app.list_analyses())
         elif path == "/api/evolution":
             self.send(200, self.app.evolution.status())
+        elif path == "/api/orchestration/policy":
+            self.send(200, self.app.policy_registry.status())
         elif path == "/api/alert-workbench":
             self.send(200, self.app.alert_workbench.status())
         elif path == "/api/alert-workbench/snapshot":
@@ -647,13 +655,15 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/assets/graph":
             self.send(200, self.app.alert_workbench.asset_graph())
         elif path.startswith("/api/alerts/"):
-            match = re.fullmatch(r"/api/alerts/([a-f0-9]{16})(/export)?", path)
+            match = re.fullmatch(r"/api/alerts/([a-f0-9]{16})(/export|/gates)?", path)
             try:
                 if not match:
                     raise SourceError("告警不存在", 404)
-                if match.group(2):
+                if match.group(2) == "/export":
                     self.send(200, self.app.alert_workbench.export_alert(match.group(1)),
                               filename="alert-review-" + match.group(1) + ".json")
+                elif match.group(2) == "/gates":
+                    self.send(200, self.app.alert_workbench.evaluate_gates(match.group(1)))
                 else:
                     self.send(200, self.app.alert_workbench.get_alert(match.group(1)))
             except SourceError as exc:
@@ -849,12 +859,19 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self.send(200, self.app.alert_workbench.put_asset(data, match.group(1)))
             elif self.path.startswith("/api/alerts/"):
-                match = re.fullmatch(r"/api/alerts/([a-f0-9]{16})/(investigate|decisions|flow-review)", self.path)
+                match = re.fullmatch(r"/api/alerts/([a-f0-9]{16})/(investigate|decisions|flow-review|gates)", self.path)
                 if not match:
                     raise SourceError("告警研判接口不存在", 404)
                 alert_id, action = match.groups()
                 if action == "decisions":
                     self.send(200, self.app.alert_workbench.record_decision(alert_id, data))
+                elif action == "gates":
+                    if set(data) - {"budget_bytes"}:
+                        raise SourceError("闸门评估仅支持可选的 budget_bytes 字段")
+                    budget_bytes = data.get("budget_bytes")
+                    if budget_bytes is not None and (type(budget_bytes) is not int or not 1024 <= budget_bytes <= 32768):
+                        raise SourceError("budget_bytes 须为 1024 至 32768 的整数")
+                    self.send(200, self.app.alert_workbench.evaluate_gates(alert_id, budget_bytes=budget_bytes))
                 elif action == "flow-review":
                     if data:
                         raise SourceError("关联会话复核仅接受空对象，使用本地编排")
@@ -977,13 +994,31 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/api/analyses":
                 self.send(202, self.app.start_analysis(data))
             elif self.path == "/api/evolution/proposals":
-                if data:
-                    raise ValueError("生成改进候选请求必须为空 JSON 对象")
-                self.send(201, self.app.evolution.propose())
+                if set(data) - {"include_replay_seeds"}:
+                    raise ValueError("生成改进候选只支持可选的 include_replay_seeds 字段")
+                self.send(201, self.app.evolution.propose(include_replay_seeds=bool(data.get("include_replay_seeds", False))))
+            elif self.path == "/api/evolution/auto-evolve":
+                if set(data) - {"auto_promote"}:
+                    raise ValueError("离线自进化只支持可选的 auto_promote 字段")
+                self.send(200, self.app.evolution.auto_evolve(auto_promote=bool(data.get("auto_promote", True))))
+            elif self.path == "/api/orchestration/policy/rollback":
+                if set(data) - {"policy_id", "reason"} or not isinstance(data.get("policy_id"), str):
+                    raise ValueError("回滚编排策略需要 policy_id 字段")
+                self.send(200, self.app.evolution.rollback_policy(data["policy_id"], data.get("reason", "人工回滚至历史编排策略")))
             elif self.path.startswith("/api/evolution/candidates/"):
-                match = re.fullmatch(r"/api/evolution/candidates/(EV-[a-f0-9]{12})/(accept|reject)", self.path)
+                match = re.fullmatch(r"/api/evolution/candidates/(EV-[a-f0-9]{12})/(accept|reject|compare|promote)", self.path)
                 if not match:
                     self.send(404, {"error": "改进候选接口不存在"})
+                elif match.group(2) == "compare":
+                    if data:
+                        self.send(400, {"error": "离线对照请求必须为空 JSON 对象"})
+                    else:
+                        self.send(200, self.app.evolution.compare(match.group(1)))
+                elif match.group(2) == "promote":
+                    if set(data) - {"note"}:
+                        self.send(400, {"error": "上线策略只支持 note 字段"})
+                    else:
+                        self.send(200, self.app.evolution.promote(match.group(1), data.get("note", "")))
                 elif set(data) - {"note"}:
                     self.send(400, {"error": "候选决策只支持 note 字段"})
                 else:

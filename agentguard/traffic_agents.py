@@ -744,7 +744,10 @@ def start(app,payload,*,run_id=None,joint_context=None):
     rid=run_id or uuid.uuid4().hex[:16]
     meter=None
     with app.lock:
-        runner=TrafficMultiAgentRunner(rid,payload,analysis,deepcopy(app.settings),app.update,joint_context=joint_context)
+        settings = deepcopy(app.settings)
+        if getattr(app, "policy_registry", None) is not None:
+            settings["_orchestration_policy"] = app.policy_registry.active()
+        runner=TrafficMultiAgentRunner(rid,payload,analysis,settings,app.update,joint_context=joint_context)
         reserved=app.runs.get(rid)
         if reserved is not None:
             if reserved.get('traffic_request_key')!=runner.r['traffic_request_key']:

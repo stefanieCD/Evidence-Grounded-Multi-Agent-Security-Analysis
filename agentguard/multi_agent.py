@@ -20,6 +20,9 @@ from .scenarios import fixture, records
 from .security import (RUN_META_KEYS3, RESULT_KEYS3, ToolGate, digest, make_evidence,
                        project_evidence, verify_bundle, verify_finding)
 from .components import component_versions
+from .graph_orchestrator import execute_orchestration_graph
+from .orchestration_gates import evaluate_run_admission, evaluate_run_exit
+from .orchestration_policy import apply_policy_to_plan, compose_prompt, default_policy, validate_policy
 
 MAX_TASKS = 4
 MAX_RECHECKS = 2
@@ -168,7 +171,13 @@ class MultiAgentRunner(Runner):
         self.lock = threading.RLock()
         if self.policy != "full":
             raise ValueError("新自主协作模式必须启用完整防护；消融策略仅用于经典流程")
-        self.max_parallel = self._integer(request, "max_parallel", 2, 1, 3)
+        raw_policy = request.get("orchestration_policy") or (settings or {}).get("_orchestration_policy")
+        self._orchestration_policy = validate_policy(raw_policy) if isinstance(raw_policy, dict) else default_policy()
+        self._graph_backend_pref = request.get("graph_backend") or self._orchestration_policy["collaboration"]["preferred_backend"]
+        if self._graph_backend_pref not in ("auto", "langgraph", "stdlib_fallback"):
+            raise ValueError("graph_backend 必须为 auto、langgraph 或 stdlib_fallback")
+        default_parallel = self._orchestration_policy["collaboration"]["max_parallel"]
+        self.max_parallel = self._integer(request, "max_parallel", default_parallel, 1, 3)
         self.max_calls = self._integer(request, "max_calls", 12, 3, self.CALL_LIMIT)
         seconds = self._integer(request, "deadline_seconds", 120, 30, self.DEADLINE_LIMIT)
         objective = request.get("objective", "核查认证日志与配置中的四类可验证风险，保留证据、分歧与未覆盖范围。")
@@ -557,11 +566,12 @@ class MultiAgentRunner(Runner):
             task[direction + "_reported_calls"] += bool(usage.get(direction + "_reported", False))
 
     def _deterministic_plan(self):
-        return [{"id": "T%03d" % (i + 1), "role": role,
+        base = [{"id": "T%03d" % (i + 1), "role": role,
                  "goal": "核查认证失败聚集与root登录" if role == "log" else "核查密码认证与管理接口监听配置",
                  "evidence_ids": [e["id"] for e in self._views.values() if e["kind"] == kind], "depends_on": []}
                 for i, (role, kind) in enumerate((pair for pair in (("log", "auth"), ("config", "config"))
                                                    if any(e["kind"] == pair[1] for e in self._views.values())))]
+        return apply_policy_to_plan(base, self._orchestration_policy, views=self._views)
 
     def _validate_plan(self, value, evidence):
         return validate_plan(value, evidence)
@@ -584,11 +594,13 @@ class MultiAgentRunner(Runner):
                           {"role": "user", "content": json.dumps({"tool_results": feedback, "remaining_rounds": remaining_rounds}, ensure_ascii=False)}]
 
     def _model_plan(self, evidence):
-        return self._invoke("planner", evidence, system=self.PLAN_PROMPT, response_kind="plan",
+        prompt = compose_prompt(self.PLAN_PROMPT, self._orchestration_policy, "plan_directive")
+        return self._invoke("planner", evidence, system=prompt, response_kind="plan",
             messages=[{"role": "user", "content": json.dumps(self._planning_context(), ensure_ascii=False)}])
 
     def _model_review(self, candidates, allow_recheck):
-        value = self._invoke("critic", list(self._views.values()), candidates=candidates, system=self.REVIEW_PROMPT,
+        prompt = compose_prompt(self.REVIEW_PROMPT, self._orchestration_policy, "review_directive")
+        value = self._invoke("critic", list(self._views.values()), candidates=candidates, system=prompt,
             response_kind="review", messages=[{"role": "user", "content": json.dumps(self._review_context(candidates, allow_recheck), ensure_ascii=False)}])
         return value, "model"
 
@@ -724,9 +736,10 @@ class MultiAgentRunner(Runner):
                             if isinstance(ids, list) and ids and all(isinstance(i, str) and i in task["evidence_ids"] for i in ids):
                                 dependencies.append(deepcopy(candidate))
                 history = [{"role": "user", "content": json.dumps(self._worker_context(task, evidence, dependencies), ensure_ascii=False)}]
+                worker_prompt = compose_prompt(self.WORKER_PROMPT, self._orchestration_policy, "worker_directive")
                 for turn in range(MAX_WORKER_ROUNDS):
                     answer = self._invoke(task["role"], evidence, task=task, candidates=dependencies,
-                                          messages=history, system=self.WORKER_PROMPT)
+                                          messages=history, system=worker_prompt)
                     self._store_candidates(task, answer.get("findings", []), "model:" + task["role"])
                     requests = answer.get("tool_requests", [])
                     if not requests:
@@ -955,25 +968,64 @@ class MultiAgentRunner(Runner):
             self.node("supervisor", "running")
 
     def _execute_multi(self):
-        self._prepare_input()
-        self._check()
-        tasks = self._plan()
-        self._run_tasks(tasks)
-        checks = self._review(True)
-        if checks:
-            self._run_tasks(checks)
-            self._review(False)
-        self._check()
+        def _intake():
+            self._prepare_input()
+            self._check()
+
+        def _admission():
+            gate = evaluate_run_admission(self._views, policy=self._orchestration_policy)
+            self.event(
+                "supervisor", "planner", "admission_gate",
+                "ok" if gate["admitted"] else "warning",
+                gate["summary"],
+                {k: gate[k] for k in ("decision", "admitted", "evidence_count", "raw_bytes", "cropped_bytes", "budget_bytes", "truncated")},
+            )
+            return gate
+
+        def _critic(allow):
+            policy_rechecks = self._orchestration_policy["collaboration"].get("max_rechecks", MAX_RECHECKS)
+            checks = self._review(allow and policy_rechecks > 0)
+            return checks[:policy_rechecks] if checks else []
+
+        def _host_verify():
+            self._check()
+            with self.lock:
+                self._finalize_findings()
+                for node in self.r["nodes"]:
+                    if node["status"] != "idle":
+                        node["status"] = "done"
+                self.node("reporter", "done")
+                if self.r["status"] == "running":
+                    self.r["status"] = "completed"
+                self.r["summary"] = "分派%d项任务（含%d项复查），实际峰值并行%d；输出%d项经宿主核验的发现，拒绝%d项候选。" % (
+                    len(self._tasks), self.r["collaboration"]["metrics"]["rechecks"], self.r["collaboration"]["metrics"]["peak_parallel"], len(self.r["findings"]), len(self.r["rejected_findings"]))
+
+        def _exit():
+            gate = evaluate_run_exit(self.r, policy=self._orchestration_policy)
+            self.event(
+                "supervisor", "reporter", "exit_gate",
+                "ok" if gate["migrated"] else "warning",
+                gate["summary"],
+                {"decision": gate["decision"], "migrated": gate["migrated"], "policy_id": gate["policy_id"]},
+            )
+            return gate
+
+        graph_meta = execute_orchestration_graph(
+            run_id=self.r["id"],
+            policy=self._orchestration_policy,
+            on_intake=_intake,
+            on_admission=_admission,
+            on_plan=self._plan,
+            on_workers=self._run_tasks,
+            on_critic=_critic,
+            on_recheck_workers=self._run_tasks,
+            on_critic_final=lambda: self._review(False),
+            on_host_verify=_host_verify,
+            on_exit=_exit,
+            preferred_backend=self._graph_backend_pref,
+        )
         with self.lock:
-            self._finalize_findings()
-            for node in self.r["nodes"]:
-                if node["status"] != "idle":
-                    node["status"] = "done"
-            self.node("reporter", "done")
-            if self.r["status"] == "running":
-                self.r["status"] = "completed"
-            self.r["summary"] = "分派%d项任务（含%d项复查），实际峰值并行%d；输出%d项经宿主核验的发现，拒绝%d项候选。" % (
-                len(self._tasks), self.r["collaboration"]["metrics"]["rechecks"], self.r["collaboration"]["metrics"]["peak_parallel"], len(self.r["findings"]), len(self.r["rejected_findings"]))
+            self.r["collaboration"]["graph"] = graph_meta
 
     def finish(self):
         with self.lock:

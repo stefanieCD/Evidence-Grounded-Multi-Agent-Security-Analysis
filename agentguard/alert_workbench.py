@@ -18,6 +18,8 @@ import time
 import uuid
 
 from . import gateway, soc_triage, threat_intel
+from .orchestration_gates import crop_evidence_context, evaluate_admission, evaluate_exit
+from .orchestration_policy import default_policy
 from .security import digest
 from .sources import SourceError
 
@@ -818,6 +820,60 @@ class AlertWorkbench:
                 self._commit(state)
         return receipt
 
+    def _active_policy(self):
+        registry = getattr(self.app, "policy_registry", None)
+        return registry.active() if registry is not None else default_policy()
+
+    def _incident_for_alert(self, alert_id):
+        try:
+            triage_data = self.triage()
+            for inc in triage_data.get("incidents") or []:
+                if alert_id in (inc.get("alert_ids") or []):
+                    on_chain = any(inc["id"] in (c.get("incident_ids") or []) for c in triage_data.get("attack_chains") or [])
+                    return {**inc, "on_attack_chain": on_chain}
+        except Exception:
+            return None
+        return None
+
+    def _collect_role_views(self, alert):
+        references = deepcopy(alert["references"])
+        log_view = self._log_view(references)
+        traffic_view = (gateway.traffic_view(self.app.traffic, alert) if alert.get("gateway")
+                        else self._traffic_view(references))
+        source_asset, target_asset, relation = self._assets_for(alert)
+        asset_view = {
+            "agent": "asset_agent",
+            "status": "complete" if source_asset and target_asset else "partial",
+            "source_asset": source_asset,
+            "target_asset": target_asset,
+            "authorization_relation": relation,
+            "limitations": [] if source_asset and target_asset else ["源或目的地址缺少人工登记的资产身份。"],
+        }
+        protocol_view = self._protocol_view(alert)
+        return [log_view, traffic_view, asset_view, protocol_view], relation
+
+    def evaluate_gates(self, alert_id, budget_bytes=None):
+        """Evaluate explicit Admission & Exit/Migration gates and 8KB budget for an alert."""
+        alert = self.get_alert(alert_id)
+        policy = self._active_policy()
+        incident = self._incident_for_alert(alert_id)
+        if alert.get("review") and isinstance(alert["review"].get("roles"), dict):
+            role_views = alert["review"]["roles"]
+        else:
+            views, _ = self._collect_role_views(alert)
+            role_views = {v["agent"]: v for v in views}
+        admission = evaluate_admission(alert, role_views, incident=incident, policy=policy, budget_bytes=budget_bytes)
+        link = alert.get("flow_review")
+        run = self.app.get_run(link["run_id"]) if link and hasattr(self.app, "get_run") else None
+        exit_gate = evaluate_exit(alert, review=alert.get("review"), run=run, policy=policy)
+        return {
+            "alert_id": alert_id,
+            "policy_id": policy["id"],
+            "policy_version": policy["version"],
+            "admission": admission,
+            "exit": exit_gate,
+        }
+
     def start_flow_review(self, alert_id):
         if self.read_only:
             raise SourceError("告警工作台已暂停写入，请恢复有效备份后重启", 409)
@@ -954,14 +1010,14 @@ class AlertWorkbench:
         from .model import ModelError, call_model
         from .runtime_budget import RunBudget, api_available
         allowed = self._citable(alert, review)
+        policy = self._active_policy()
+        budget_bytes = policy["gate_thresholds"]["context_budget_bytes"]
+        cropped = crop_evidence_context(alert, review["roles"], budget_bytes=budget_bytes)
         evidence = {
-            "alert": {key: alert.get(key) for key in ("title", "severity", "observed_at", "src_ip", "dst_ip", "protocol", "modbus")},
-            "roles": {name: {key: view.get(key) for key in ("status", "records", "flows", "source_asset", "target_asset",
-                                                             "authorization_relation", "observations", "unresolved_roles")
-                             if view.get(key) is not None}
-                      for name, view in review["roles"].items()},
+            **cropped["payload"],
             "host_suggestions": review["reporter_agent"]["suggestions"],
             "citable_references": sorted(allowed),
+            "context_budget": {k: cropped[k] for k in ("raw_bytes", "cropped_bytes", "budget_bytes", "truncated")},
         }
         system = ("你是工控安全告警的报告 Agent。只依据给定证据，输出 JSON 对象 {\"findings\": [{\"claim\": 中文结论, "
                   "\"evidence\": [引用], \"check\": 建议人工核对的事项}], \"tool_requests\": []}。evidence 只能从 "
@@ -1038,6 +1094,7 @@ class AlertWorkbench:
                           "rejected": [], "budget": None, "note": "模型服务不可用，已保留本地研判。"}
         review["model_reporter"] = annotation
         review["roles"]["critic_agent"]["checks"]["model_used"] = True
+        review["exit_gate"] = evaluate_exit(current, review=review, policy=self._active_policy())
         review["digest"] = digest({k: v for k, v in review.items() if k != "digest"})
         with self.lock:
             state = deepcopy(self.state)
@@ -1111,13 +1168,19 @@ class AlertWorkbench:
             suggestions.append("外部告警字段显示 Modbus 写功能码；核对设备变更窗口、授权来源和控制器日志。")
         if unresolved:
             suggestions.append("部分引用证据缺失或未通过内部一致性检查；当前只能给出不完整建议。")
+        policy = self._active_policy()
+        incident = self._incident_for_alert(alert_id)
+        admission_gate = evaluate_admission(current, role_views, incident=incident, policy=policy)
         review = {
             "schema": "agentguard.post_alert_review.v1",
             "started_at": started_at,
             "finished_at": now(),
             "processing_ms": round((time.monotonic() - started_monotonic) * 1000, 3),
             "outcome": "partial" if unresolved else "complete",
+            "policy_id": policy["id"],
             "roles": {view["agent"]: view for view in role_views} | {"critic_agent": critic},
+            "admission_gate": admission_gate,
+            "context_budget": admission_gate["context_budget"],
             "reporter_agent": {
                 "status": "advised",
                 "assessment": "needs_human_review",
@@ -1126,6 +1189,8 @@ class AlertWorkbench:
             },
         }
         review["digest"] = digest(review)
+        review["exit_gate"] = evaluate_exit(current, review=review, policy=policy)
+        review["digest"] = digest({k: v for k, v in review.items() if k != "digest"})
         with self.lock:
             state = deepcopy(self.state)
             selected = next(row for row in state["alerts"] if row["id"] == alert_id)
