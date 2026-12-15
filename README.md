@@ -1,6 +1,6 @@
 # AgentGuard · 协证卫士
 
-**Evidence-Grounded Multi-Agent Security Analysis** · v0.21.0 · Python 3.9+
+**Evidence-Grounded Multi-Agent Security Analysis** · v0.22.0 · Python 3.9+（可选 `pip install ".[langgraph]"` 启用 LangGraph）
 
 协证卫士是一套本地单用户的告警后研判工具。它把上游告警、日志和流量整理成待复核的事件，让分析员能回答三个问题。告警引用了哪些原始记录？还有哪些材料缺失？复核时的判断依据能否在导出后重新核对？
 

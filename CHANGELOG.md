@@ -1,5 +1,19 @@
 # 更新记录
 
+## 0.22.0 · 2026-12-15
+
+### 编排引擎、准入准出与离线自进化
+
+- **LangGraph 状态图编排后端**（`agentguard/graph_orchestrator.py`）：接入真实的 `langgraph.graph.StateGraph` + `MemorySaver` 检查点编排引擎，将 `intake → admission_gate → planner → workers → critic → recheck_workers → critic_final → host_verify → exit_gate` 编译为有状态条件图并导出 Mermaid 拓扑。通过 `pip install ".[langgraph]"` 启用；未安装时自动降级为同构零依赖 `stdlib_fallback` 状态图，并在运行记录与组件页如实标注当前后端。
+- **显式准入 / 准出闸门与 8KB 上下文预算**（`agentguard/orchestration_gates.py`）：
+  - 准入（5 项可判定谓词）：校验上游首报、封存证据可定位性、升级风险信号、证据缺失比例与 8KB 上下文预算，给出 `admit` / `stay_sequential` / `reject_to_upstream` 判定。原始流量与全量日志留在工具侧，模型侧仅接收宿主确定性裁剪后的结构化证据视图。
+  - 准出（4 项可判定谓词）：校验摘要/审计完整性、宿主引用核验、证据闭合度与有效只读输出，给出 `migrate_to_tool`（附只读迁出包）/ `hold_for_evidence`（附缺口清单）/ `return_to_upstream` 判定。
+  - 新增 `GET/POST /api/alerts/{id}/gates` 接口，并在告警详情页展示准入/准出与 8KB 裁剪结果。
+- **完整离线自进化闭环**（`agentguard/evolution.py`、`agentguard/orchestration_policy.py`）：
+  - 可发现问题定义从 3 类覆盖缺口扩展至 **9 类**（3 类封存覆盖缺口 + 6 类历史编排失败与准入偏差：`role_imbalance_failure`、`dependency_gap_failure`、`prompt_citation_failure`、`recheck_loop_inefficiency`、`context_budget_overflow`、`triage_feedback_drift`）。
+  - 自动合成有界候选编排策略（Agent 分工、任务依赖 DAG `depends_on`、提示词指令、并行/复查协作参数、准入阈值），并在冻结离线回放集上通过真实 StateGraph 执行新旧策略 A/B 对照。
+  - 仅在候选策略综合得分严格高于基线且 100% 通过宿主核验与审计链校验时才允许上线；支持 `POST /api/evolution/auto-evolve`、`POST /api/evolution/candidates/{id}/compare`、`POST /api/evolution/candidates/{id}/promote` 与 `POST /api/orchestration/policy/rollback` 一键回滚。
+
 ## 0.21.0 · 2026-12-15
 
 ### 研判流程

@@ -38,7 +38,7 @@
 
 ## 已考察但未集成
 
-- LangGraph：工作流编排/持久化有用，但这次优先补数据处理和检测，不把未调用的框架写进技术栈。
+- LangGraph（MIT）：v0.22.0 已通过可选依赖 `pip install ".[langgraph]"` 接入真实 `langgraph.graph.StateGraph` + `MemorySaver` 编排后端（见 `agentguard/graph_orchestrator.py`）；未安装时自动使用同构零依赖 `stdlib_fallback` 状态图，并在运行记录中如实区分后端。
 - 完整 CaMeL 解释器、完整 pySigma 后端、Wazuh/Suricata 采集：未集成，不宣称相关完整平台能力。
 
 Python 标准库遵循 PSF 及所含第三方声明；浏览器原生 API 不引入 CDN 库。开发验证使用 Playwright、PyYAML 等工具，未打包其运行库。硅基流动仅提供外部模型 API，模型权重与服务代码未复制。

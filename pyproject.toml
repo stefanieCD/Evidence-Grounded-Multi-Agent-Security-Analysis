@@ -9,6 +9,9 @@ description = "协证卫士：面向多智能体安全分析的证据约束与�
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []
+
+[project.optional-dependencies]
+langgraph = ["langgraph>=0.2.0"]
 license-files = ["THIRD_PARTY.md", "third_party/*/LICENSE*", "third_party/*/NOTICE", "third_party/*/UPSTREAM_LICENSE"]
 
 [project.scripts]
