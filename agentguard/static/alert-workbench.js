@@ -391,6 +391,27 @@
         record.append(node('h4','',name),node('pre','aw-record',JSON.stringify(view,null,2)));
       }
       if (critic.limitations.length) wrap.append(list(critic.limitations));
+      if (review.admission_gate || review.exit_gate) {
+        const adm = review.admission_gate;
+        const ext = review.exit_gate;
+        const bud = review.context_budget || adm?.context_budget;
+        const gateBox = group('aw-model');
+        gateBox.append(group('aw-card-top', node('h4', '', '准入 / 准出闸门与 8KB 预算'),
+          group('aw-inline',
+            adm ? badge(adm.label || adm.decision, adm.admitted ? 'teal' : adm.decision === 'stay_sequential' ? 'orange' : 'red') : node('span', '', ''),
+            ext ? badge(ext.label || ext.decision, ext.migrated ? 'teal' : ext.decision === 'hold_for_evidence' ? 'orange' : 'red') : node('span', '', ''))));
+        if (bud) {
+          gateBox.append(note(`结构化上下文：原始 ${bud.raw_bytes}B → 裁剪后 ${bud.cropped_bytes}B / 预算 ${bud.budget_bytes}B${bud.truncated ? '（已按 8KB 裁剪）' : '（未截断）'} · 推荐拓扑 ${adm?.recommended_topology || 'sequential_views'}`));
+        }
+        if (adm) gateBox.append(note('准入：' + adm.summary));
+        if (ext) gateBox.append(note('准出：' + ext.summary));
+        const predLines = [
+          ...arr(adm?.predicates).map(p => `[${p.passed ? '通过' : '未过'}] 准入 · ${p.label}：${p.detail}`),
+          ...arr(ext?.predicates).map(p => `[${p.passed ? '通过' : '未过'}] 准出 · ${p.label}：${p.detail}`)
+        ];
+        if (predLines.length) gateBox.append(disclosure('查看准入/准出逐项谓词判定', list(predLines)));
+        wrap.append(gateBox);
+      }
       wrap.append(record,node('h4','','本机建议'),list(review.reporter_agent.suggestions));
       const model = review.model_reporter;
       if (model) {
@@ -462,9 +483,10 @@
           return;
         }
         const c = run.collaboration;
+        const backendLabel = c.graph?.backend === 'langgraph' ? `LangGraph ${c.graph.langgraph_version || ''}` : '同构 stdlib 状态图';
         row.append(group('aw-chips', ...c.tasks.map(t => node('span','aw-chip',
           (labels[t.role] || t.role)+' · '+(statuses[t.status] || t.status)))),
-          note('峰值并行 '+c.metrics.peak_parallel+' 项 · 复查 '+c.metrics.rechecks+' 项 · '+c.metrics.model_calls+' 次模型调用'),
+          note(`编排引擎 ${backendLabel} · 峰值并行 ${c.metrics.peak_parallel} 项 · 复查 ${c.metrics.rechecks} 项 · ${c.metrics.model_calls} 次模型调用`),
           disclosure('已核验的观察项与限制',list(run.findings.map(f => f.title+' · '+f.summary)),list(run.limitations)));
       } catch (error) {
         row.replaceChildren(note('关联任务无法读取。'+error.message));
